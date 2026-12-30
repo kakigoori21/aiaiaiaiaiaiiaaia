@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duxa 管理画面</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .hidden { display: none !important; }
+
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.danger { background: var(--danger); color: #fff; }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .toast { margin-top: 8px; font-size: 0.88rem; min-height: 1.3em; }
+    .toast.ok { color: var(--ok); }
+    .toast.err { color: #fca5a5; }
+
+    .chat-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow: auto; }
+
+    .chat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .history-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+    }
+
+    .msg {
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border-left: 3px solid var(--accent);
+    }
+
+    .msg.user { border-left-color: #a78bfa; }
+    .meta { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <!-- 入口ロック画面 -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <h1 style="font-size:1.25rem;">Duxa 管理画面ロック</h1>
+      <div class="subtitle" style="margin-bottom:14px;">画面パスワードを入力してください</div>
+      <form id="unlockForm">
+        <label for="gatePasswordInput">パスワード</label>
+        <input id="gatePasswordInput" type="password" autocomplete="current-password" required />
+        <button type="submit" style="width:100%;">ロック解除</button>
+        <div id="lockToast" class="toast"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 管理画面本体 -->
+  <div id="appWrap" class="wrap hidden">
+    <h1>Duxa 管理画面</h1>
+    <div class="subtitle">AIモード切替・クールダウン・チャット履歴・一斉送信（Gemini / Groq 2本体制）</div>
+
+    <div class="status-bar">
+      <div>
+        接続状態: <span id="connBadge" class="badge">未接続</span>
+        <span id="modelsText" class="subtitle" style="margin-left:8px;"></span>
+      </div>
+      <div class="row">
+        <button id="refreshBtn" class="secondary" type="button">状態を再読み込み</button>
+        <button id="lockBtn" class="secondary" type="button">画面をロック</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>接続設定</h2>
+        <label for="endpointInput">APIエンドポイント（Cloudflare Workers URL）</label>
+        <input id="endpointInput" type="url" placeholder="https://your-worker.workers.dev" />
+
+        <label for="tokenInput">ADMIN_TOKEN（API合言葉）</label>
+        <input id="tokenInput" type="password" placeholder="GAS側の ADMIN_TOKEN を入力" />
+
+        <div class="row">
+          <button id="connectBtn" type="button">接続して取得</button>
+          <button id="clearSessionBtn" class="secondary" type="button">入力をクリア</button>
+        </div>
+        <div id="connToast" class="toast"></div>
+      </div>
+
+      <div class="card">
+        <h2>AI・クールダウン設定</h2>
+
+        <label for="aiModeSelect">AIモード（優先順位 / 固定）</label>
+        <select id="aiModeSelect">
+          <option value="auto">auto（Gemini → Groq 自動フォールバック）</option>
+          <option value="gemini_first">gemini_first（Gemini優先・失敗時Groq）</option>
+          <option value="groq_first">groq_first（Groq優先・失敗時Gemini）</option>
+          <option value="gemini_only">gemini_only（Gemini固定・フォールバックなし）</option>
+          <option value="groq_only">groq_only（Groq固定・フォールバックなし）</option>
+        </select>
+
+        <label for="cooldownInput">クールダウン秒数（0〜60）</label>
+        <input id="cooldownInput" type="number" min="0" max="60" value="5" />
+
+        <label for="cooldownModeSelect">クールダウン中の通知</label>
+        <select id="cooldownModeSelect">
+          <option value="notice">notice（待機秒数を返信）</option>
+          <option value="silent">silent（無言でスキップ）</option>
+        </select>
+
+        <button id="saveConfigBtn" type="button">設定を保存</button>
+        <div id="configToast" class="toast"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h2>一斉送信（LINE Broadcast）</h2>
+      <label for="broadcastText">送信メッセージ</label>
+      <textarea id="broadcastText" placeholder="Duxaからお知らせしたい内容を入力..."></textarea>
+      <button id="broadcastBtn" class="danger" type="button">全員へ送信</button>
+      <div id="broadcastToast" class="toast"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>チャット一覧（履歴あり）</h2>
+        <div id="chatList" class="chat-list">
+          <div class="subtitle">未取得</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>会話履歴プレビュー（<span id="selectedChatLabel">未選択</span>）</h2>
+        <div id="historyBox" class="history-box">チャットを選ぶと履歴が表示されます。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PASSCODE = "duxa-0102";
+
+    const STORAGE_KEYS = {
+      UNLOCKED: "duxa_admin_unlocked",
+      ENDPOINT: "duxa_admin_endpoint",
+      TOKEN: "duxa_admin_token"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function init() {
+      $("unlockForm").addEventListener("submit", handleUnlock);
+      $("lockBtn").addEventListener("click", lockScreen);
+      $("connectBtn").addEventListener("click", () => loadState(true));
+      $("refreshBtn").addEventListener("click", () => loadState(false));
+      $("clearSessionBtn").addEventListener("click", () => {
+        sessionStorage.removeItem(STORAGE_KEYS.ENDPOINT);
+        sessionStorage.removeItem(STORAGE_KEYS.TOKEN);
+        $("endpointInput").value = "";
+        $("tokenInput").value = "";
+        setToast("connToast", "セッション情報をクリアしました。", true);
+      });
+      $("saveConfigBtn").addEventListener("click", saveConfig);
+      $("broadcastBtn").addEventListener("click", sendBroadcast);
+
+      if (sessionStorage.getItem(STORAGE_KEYS.UNLOCKED) === "1") {
+        showApp();
+      }
+    }
+
+    function handleUnlock(e) {
+      e.preventDefault();
+      const input = $("gatePasswordInput").value;
+      if (input === DEFAULT_PASSCODE) {
+        sessionStorage.setItem(STORAGE_KEYS.UNLOCKED, "1");
+        $("gatePasswordInput").value = "";
+        setToast("lockToast", "", true);
+        showApp();
+      } else {
+        setToast("lockToast", "パスワードが違います。", false);
+      }
+    }
+
+    function lockScreen() {
+      sessionStorage.removeItem(STORAGE_KEYS.UNLOCKED);
+      $("appWrap").classList.add("hidden");
+      $("lockScreen").classList.remove("hidden");
+      $("gatePasswordInput").value = "";
+    }
+
+    function showApp() {
+      $("lockScreen").classList.add("hidden");
+      $("appWrap").classList.remove("hidden");
+      $("endpointInput").value = sessionStorage.getItem(STORAGE_KEYS.ENDPOINT) || "";
+      $("tokenInput").value = sessionStorage.getItem(STORAGE_KEYS.TOKEN) || "";
+    }
+
+    function setToast(id, msg, isOk) {
+      const el = $(id);
+      el.textContent = msg;
+      el.className = "toast " + (isOk ? "ok" : "err");
+    }
+
+    function getAuth() {
+      const endpoint = $("endpointInput").value.trim().replace(/\/+$/, "");
+      const token = $("tokenInput").value.trim();
+      if (!endpoint) throw new Error("APIエンドポイントを入力してください。");
+      if (!token) throw new Error("ADMIN_TOKEN を入力してください。");
+      return { endpoint, token };
+    }
+
+    async function callApi(payload) {
+      const { endpoint, token } = getAuth();
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, token })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadState(saveSession) {
+      try {
+        const { endpoint, token } = getAuth();
+        const data = await callApi({ action: "get_state" });
+
+        if (saveSession) {
+          sessionStorage.setItem(STORAGE_KEYS.ENDPOINT, endpoint);
+          sessionStorage.setItem(STORAGE_KEYS.TOKEN, token);
+        }
+
+        $("connBadge").textContent = "接続OK";
+        $("modelsText").textContent = `モデル: ${(data.models || []).join(" / ")} (max履歴: ${data.maxHistoryTurns ?? 20})`;
+
+        if (data.aiMode) $("aiModeSelect").value = data.aiMode;
+        if (typeof data.cooldownSeconds === "number") $("cooldownInput").value = data.cooldownSeconds;
+        if (data.cooldownMode) $("cooldownModeSelect").value = data.cooldownMode;
+
+        renderChats(data.chats || []);
+        setToast("connToast", "状態を取得しました。", true);
+      } catch (err) {
+        $("connBadge").textContent = "エラー";
+        setToast("connToast", "取得失敗: " + err.message, false);
+      }
+    }
+
+    function renderChats(chats) {
+      const box = $("chatList");
+      if (!chats.length) {
+        box.innerHTML = '<div class="subtitle">履歴のあるチャットはありません。</div>';
+        return;
+      }
+      box.innerHTML = "";
+      chats.forEach((c) => {
+        const row = document.createElement("div");
+        row.className = "chat-item";
+
+        const info = document.createElement("div");
+        info.textContent = `${c.chatKey} (${c.count}件)`;
+
+        const actions = document.createElement("div");
+        actions.className = "row";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "secondary";
+        viewBtn.textContent = "表示";
+        viewBtn.addEventListener("click", () => viewHistory(c.chatKey));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "削除";
+        delBtn.addEventListener("click", () => clearChat(c.chatKey));
+
+        actions.append(viewBtn, delBtn);
+        row.append(info, actions);
+        box.append(row);
+      });
+    }
+
+    async function viewHistory(chatKey) {
+      $("selectedChatLabel").textContent = chatKey;
+      $("historyBox").textContent = "読み込み中...";
+      try {
+        const data = await callApi({ action: "get_history", chatKey });
+        const list = data.history || [];
+        if (!list.length) {
+          $("historyBox").textContent = "履歴は空です。";
+          return;
+        }
+        $("historyBox").innerHTML = list.map((m) => {
+          const cls = m.role === "user" ? "msg user" : "msg";
+          const who = escapeHtml(m.speaker || m.role || "");
+          const at = escapeHtml(m.at || "");
+          const txt = escapeHtml(m.text || "");
+          return `<div class="${cls}"><div class="meta">${who} ・ ${at}</div><div>${txt}</div></div>`;
+        }).join("");
+      } catch (err) {
+        $("historyBox").textContent = "読み込み失敗: " + err.message;
+      }
+    }
+
+    async function clearChat(chatKey) {
+      if (!confirm(`${chatKey} の履歴とクールダウンを削除しますか？`)) return;
+      try {
+        await callApi({ action: "clear_history", chatKey });
+        if ($("selectedChatLabel").textContent === chatKey) {
+          $("selectedChatLabel").textContent = "未選択";
+          $("historyBox").textContent = "削除しました。";
+        }
+        await loadState(false);
+        setToast("connToast", `${chatKey} を削除しました。`, true);
+      } catch (err) {
+        setToast("connToast", "削除失敗: " + err.message, false);
+      }
+    }
+
+    async function saveConfig() {
+      try {
+        const cooldownSeconds = Number($("cooldownInput").value);
+        const cooldownMode = $("cooldownModeSelect").value;
+        const aiMode = $("aiModeSelect").value;
+
+        const data = await callApi({
+          action: "update_config",
+          cooldownSeconds,
+          cooldownMode,
+          aiMode
+        });
+
+        setToast(
+          "configToast",
+          `保存完了（AIモード: ${data.aiMode} / クールダウン: ${data.cooldownSeconds}秒 / ${data.cooldownMode}）`,
+          true
+        );
+      } catch (err) {
+        setToast("configToast", "保存失敗: " + err.message, false);
+      }
+    }
+
+    async function sendBroadcast() {
+      const text = $("broadcastText").value.trim();
+      if (!text) {
+        setToast("broadcastToast", "送信するメッセージを入力してください。", false);
+        return;
+      }
+      if (!confirm("LINEの友だち全員に一斉送信します。よろしいですか？")) return;
+
+      try {
+        await callApi({ action: "broadcast", text });
+        $("broadcastText").value = "";
+        setToast("broadcastToast", "一斉送信しました。", true);
+      } catch (err) {
+        setToast("broadcastToast", "送信失敗: " + err.message, false);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
