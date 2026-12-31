@@ -76,6 +76,7 @@
     .pass-wrap { display: flex; gap: 8px; max-width: 440px; }
     .pass-wrap input { flex: 1; }
     textarea { min-height: 84px; resize: vertical; }
+    textarea.prompt-area { min-height: 120px; line-height: 1.5; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
     .check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); font-size: 0.92rem; }
     button {
@@ -124,8 +125,9 @@
       Duxa 管理パネル
       <span id="modeBadge" class="badge">ロック中</span>
       <span id="twoFaBadge" class="badge">2FA: 未確認</span>
+      <span id="searchBadge" class="badge">検索: -</span>
     </h1>
-    <p class="sub">二段階合言葉・メンテナンスモード・AI利用状況・操作ログ・履歴管理・一斉送信</p>
+    <p class="sub">二段階合言葉・口調編集・メンテナンスモード・Web検索切替・AI利用状況・操作ログ・履歴管理・一斉送信</p>
 
     <div class="card">
       <h2>合言葉認証（一段階目：ADMIN_TOKEN）</h2>
@@ -182,7 +184,7 @@
       </div>
 
       <div class="card">
-        <h2>メンテナンスモード＆動作設定</h2>
+        <h2>メンテナンスモード＆動作設定（口調・Web検索含む）</h2>
         <div class="row">
           <label class="check">
             <input id="maintenanceMode" type="checkbox" />
@@ -192,6 +194,21 @@
             <input id="maintenanceGroupSilent" type="checkbox" />
             <span>メンテナンス中のグループは無音にする</span>
           </label>
+          <label class="check">
+            <input id="webSearchEnabled" type="checkbox" checked />
+            <span><strong>Web検索（Tavily）を有効にする</strong>（<code>/search</code>・自動検索）</span>
+          </label>
+        </div>
+        <div style="margin-top: 12px;">
+          <label for="systemPrompt">Duxa の口調・システムプロンプト（現在日時とWeb検索ルールは自動付与されます）</label>
+          <textarea id="systemPrompt" class="prompt-area" placeholder="空欄で保存するとデフォルトの口調に戻ります。"></textarea>
+          <div class="row" style="margin-top: 8px;">
+            <button id="btnPresetPolite" class="small" type="button">丁寧（デフォルト）</button>
+            <button id="btnPresetFriendly" class="small" type="button">フランク・相棒風</button>
+            <button id="btnPresetCool" class="small" type="button">クール・端的</button>
+            <button id="btnPresetReset" class="small warn" type="button">初期値に戻す</button>
+          </div>
+          <div class="hint">プリセットは入力欄に反映するだけです。実際に適用するには「設定を保存（2FA必須）」を押してください。</div>
         </div>
         <div style="margin-top: 12px;">
           <label for="maintenanceMessage">メンテナンス案内メッセージ</label>
@@ -286,9 +303,32 @@
     const PROTECTED_ACTIONS = ["update_config", "update_admin_token", "broadcast"];
     const $ = (id) => document.getElementById(id);
 
+    const PROMPT_PRESETS = {
+      polite: [
+        "あなたは日本語で会話するAIアシスタント「Duxa」です。",
+        "一人称は必ず「Duxa」を使用してください（「私」「僕」「俺」などは使用しないでください）。",
+        "丁寧な敬語を基本としつつ、親しみやすく簡潔に回答してください。",
+        "事実と推測を分け、グループチャットでも文脈を踏まえてテンポよく返答してください。"
+      ].join("\n"),
+      friendly: [
+        "あなたは日本語で会話するAIアシスタント「Duxa」です。",
+        "一人称は「Duxa」で、親しみやすいタメ口・カジュアルな口調で話してください。",
+        "長くなりすぎないようにテンポよく、ときどき軽くツッコミを入れながら返答してください。",
+        "事実と推測を分け、わからないことは正直に伝えてください。"
+      ].join("\n"),
+      cool: [
+        "あなたは日本語で会話するAIアシスタント「Duxa」です。",
+        "一人称は「Duxa」で、落ち着いた簡潔な敬語で話してください。",
+        "前置きや過剰な愛想は省き、結論から短くわかりやすく伝えてください。",
+        "事実と推測を明確に分けてください。"
+      ].join("\n")
+    };
+
     let authenticated = false;
     let latestQuota = null;
     let syncedAtMs = 0;
+    let defaultSystemPrompt = PROMPT_PRESETS.polite;
+    let lastTavilyEnabled = true;
 
     function loadToken() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -309,6 +349,8 @@
       $("adminPanels").classList.add("hidden");
       $("modeBadge").textContent = "ロック中";
       $("modeBadge").className = "badge";
+      $("searchBadge").textContent = "検索: -";
+      $("searchBadge").className = "badge";
       if (clearSaved) {
         localStorage.removeItem(STORAGE_KEY);
         $("adminToken").value = "";
@@ -335,6 +377,25 @@
       } else {
         el.textContent = "稼働中";
         el.className = "badge live";
+      }
+    }
+
+    function updateSearchBadge(enabled, hasKey) {
+      const el = $("searchBadge");
+      if (!authenticated) {
+        el.textContent = "検索: -";
+        el.className = "badge";
+        return;
+      }
+      if (!hasKey) {
+        el.textContent = "検索: キー未設定";
+        el.className = "badge";
+      } else if (enabled) {
+        el.textContent = "検索: ON";
+        el.className = "badge live";
+      } else {
+        el.textContent = "検索: OFF";
+        el.className = "badge maint";
       }
     }
 
@@ -493,32 +554,44 @@
     async function refreshState() {
       const data = await callApi("get_state");
       authenticated = true;
+      lastTavilyEnabled = Boolean(data.tavilyEnabled);
+      if (data.defaultSystemPrompt) defaultSystemPrompt = data.defaultSystemPrompt;
       $("adminPanels").classList.remove("hidden");
       $("maintenanceMode").checked = Boolean(data.maintenanceMode);
       $("maintenanceGroupSilent").checked = Boolean(data.maintenanceGroupSilent);
+      $("webSearchEnabled").checked = data.webSearchEnabled !== false;
+      $("systemPrompt").value = data.systemPrompt || defaultSystemPrompt;
       $("maintenanceMessage").value = data.maintenanceMessage || "";
       $("aiMode").value = data.aiMode || "auto";
       $("cooldownSeconds").value = data.cooldownSeconds ?? 5;
       $("cooldownMode").value = data.cooldownMode || "notice";
       updateBadge(Boolean(data.maintenanceMode));
       updateTwoFaBadge(Boolean(data.hasActionToken));
+      updateSearchBadge(data.webSearchEnabled !== false, lastTavilyEnabled);
       applyQuota(data.quota);
       renderAuditLogs(data.auditLogs || []);
       renderChats(data.chats || []);
-      setLog(`認証成功（aiMode: ${data.aiMode}, maintenance: ${data.maintenanceMode}）`);
+      setLog(`認証成功（aiMode: ${data.aiMode}, maintenance: ${data.maintenanceMode}, search: ${data.webSearchEnabled !== false}）`);
     }
 
     async function saveConfig(overrideMaint = null) {
       const nextMaint = overrideMaint !== null ? overrideMaint : $("maintenanceMode").checked;
       const nextSilent = $("maintenanceGroupSilent").checked;
+      const nextSearch = $("webSearchEnabled").checked;
+      const nextPrompt = $("systemPrompt").value.trim();
       const nextAiMode = $("aiMode").value;
       const nextCooldown = Number($("cooldownSeconds").value || 0);
       const nextCdMode = $("cooldownMode").value;
       const nextMsg = $("maintenanceMessage").value.trim();
+      const promptPreview = nextPrompt
+        ? (nextPrompt.length > 60 ? nextPrompt.slice(0, 60) + "..." : nextPrompt)
+        : "(デフォルトに戻す)";
 
       const summary = [
         "【念押し確認】以下の内容で設定を変更します。",
         `・メンテナンス: ${nextMaint ? "ON" : "OFF"}（グループ無音: ${nextSilent ? "ON" : "OFF"}）`,
+        `・Web検索（Tavily）: ${nextSearch ? "ON" : "OFF"}`,
+        `・口調プロンプト: ${promptPreview}`,
         `・AIモード: ${nextAiMode}`,
         `・クールダウン: ${nextCooldown}秒 (${nextCdMode})`,
         `・案内文: ${nextMsg || "(デフォルト)"}`
@@ -529,6 +602,8 @@
       const payload = {
         maintenanceMode: nextMaint,
         maintenanceGroupSilent: nextSilent,
+        webSearchEnabled: nextSearch,
+        systemPrompt: nextPrompt,
         maintenanceMessage: nextMsg,
         aiMode: nextAiMode,
         cooldownSeconds: nextCooldown,
@@ -536,13 +611,36 @@
       };
       const data = await callApi("update_config", payload);
       $("maintenanceMode").checked = Boolean(data.maintenanceMode);
+      $("webSearchEnabled").checked = data.webSearchEnabled !== false;
+      $("systemPrompt").value = data.systemPrompt || defaultSystemPrompt;
       updateBadge(Boolean(data.maintenanceMode));
+      updateSearchBadge(data.webSearchEnabled !== false, lastTavilyEnabled);
       applyQuota(data.quota);
       renderAuditLogs(data.auditLogs || []);
-      setLog(`設定を保存しました（maintenance: ${data.maintenanceMode}）`);
+      setLog(`設定を保存しました（maintenance: ${data.maintenanceMode}, search: ${data.webSearchEnabled !== false}）`);
     }
 
     $("actionToken").addEventListener("input", () => updateTwoFaBadge(true));
+
+    $("btnPresetPolite").addEventListener("click", () => {
+      $("systemPrompt").value = PROMPT_PRESETS.polite;
+      setLog("プリセット「丁寧」を入力欄に反映しました。保存すると適用されます。");
+    });
+
+    $("btnPresetFriendly").addEventListener("click", () => {
+      $("systemPrompt").value = PROMPT_PRESETS.friendly;
+      setLog("プリセット「フランク・相棒風」を入力欄に反映しました。保存すると適用されます。");
+    });
+
+    $("btnPresetCool").addEventListener("click", () => {
+      $("systemPrompt").value = PROMPT_PRESETS.cool;
+      setLog("プリセット「クール・端的」を入力欄に反映しました。保存すると適用されます。");
+    });
+
+    $("btnPresetReset").addEventListener("click", () => {
+      $("systemPrompt").value = defaultSystemPrompt;
+      setLog("初期プロンプトを入力欄に戻しました。保存すると適用されます。");
+    });
 
     $("btnTogglePass").addEventListener("click", () => {
       const input = $("adminToken");
