@@ -43,8 +43,26 @@
       padding: 18px;
       margin-bottom: 16px;
     }
-    .card h2 { font-size: 1rem; margin: 0 0 12px; }
+    .card h2 { font-size: 1rem; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .quota-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .quota-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .quota-title { font-weight: 700; font-size: 0.98rem; }
+    .quota-pill {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .quota-pill.ok { color: #bbf7d0; border-color: var(--ok); background: rgba(34,197,94,.15); }
+    .quota-pill.ltd { color: #fde68a; border-color: var(--warn); background: rgba(245,158,11,.18); }
+    .quota-main { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .quota-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
     input[type="text"], input[type="password"], input[type="number"], select, textarea {
       width: 100%;
@@ -69,6 +87,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    button.small { padding: 6px 12px; font-size: 0.82rem; }
     button.primary { background: #0284c7; border-color: #0ea5e9; }
     button.warn { background: #b45309; border-color: #f59e0b; }
     button.danger { background: #991b1b; border-color: #ef4444; }
@@ -104,7 +123,7 @@
       Duxa 管理パネル
       <span id="modeBadge" class="badge">ロック中</span>
     </h1>
-    <p class="sub">メンテナンスモードの切り替え・AIルーティング・履歴管理・一斉送信</p>
+    <p class="sub">メンテナンスモード・AI利用状況・履歴管理・一斉送信</p>
 
     <div class="card">
       <h2>合言葉認証</h2>
@@ -122,6 +141,34 @@
     </div>
 
     <div id="adminPanels" class="hidden">
+      <div class="card">
+        <h2>
+          <span>AI 利用状況・残り時間</span>
+          <span style="display:flex;align-items:center;gap:8px;">
+            <span id="quotaDate" class="badge">-</span>
+            <button id="btnRefreshQuota" class="small" type="button">今すぐ更新</button>
+          </span>
+        </h2>
+        <div class="grid">
+          <div class="quota-card">
+            <div class="quota-head">
+              <span class="quota-title">Gemini</span>
+              <span id="geminiPill" class="quota-pill ok">正常</span>
+            </div>
+            <div id="geminiMain" class="quota-main">本日 0 回利用</div>
+            <div id="geminiSub" class="quota-sub">通常時はヘッダー非対応のため、429時の復旧目安をカウントダウンします。</div>
+          </div>
+          <div class="quota-card">
+            <div class="quota-head">
+              <span class="quota-title">Groq</span>
+              <span id="groqPill" class="quota-pill ok">正常</span>
+            </div>
+            <div id="groqMain" class="quota-main">本日 0 回利用</div>
+            <div id="groqSub" class="quota-sub">レスポンスヘッダーから残り回数・トークン・リセット時間を記録します。</div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>メンテナンスモード＆動作設定</h2>
         <div class="row">
@@ -195,7 +242,10 @@
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx5O7djSVMshJHxr0tKqwcA1e_vDGQ8_swdw8K-UpMVUu1C56sgN4mgDK3ygcuNGOmI/exec";
     const STORAGE_KEY = "duxa_admin_token_v1";
     const $ = (id) => document.getElementById(id);
+
     let authenticated = false;
+    let latestQuota = null;
+    let syncedAtMs = 0;
 
     function loadToken() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -211,6 +261,7 @@
 
     function lockPanel(clearSaved = false) {
       authenticated = false;
+      latestQuota = null;
       $("adminPanels").classList.add("hidden");
       $("modeBadge").textContent = "ロック中";
       $("modeBadge").className = "badge";
@@ -241,6 +292,77 @@
         el.textContent = "稼働中";
         el.className = "badge live";
       }
+    }
+
+    function formatRemaining(sec) {
+      if (!sec || sec <= 0) return "0秒";
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      if (mins <= 0) return `${rem}秒`;
+      if (mins < 60) return `約${mins}分（${sec}秒）`;
+      const hrs = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `約${hrs}時間${m}分`;
+    }
+
+    function formatTimeJst(iso) {
+      if (!iso) return "-";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "-";
+      return d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function renderQuota() {
+      if (!latestQuota) return;
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - syncedAtMs) / 1000));
+      $("quotaDate").textContent = latestQuota.date || "-";
+
+      // Gemini
+      const g = latestQuota.gemini || {};
+      const gRem = Math.max(0, Number(g.remainingCooldownSec || 0) - elapsedSec);
+      if (gRem > 0) {
+        $("geminiPill").textContent = "制限中";
+        $("geminiPill").className = "quota-pill ltd";
+        $("geminiMain").textContent = `復旧まで ${formatRemaining(gRem)}`;
+      } else {
+        $("geminiPill").textContent = "正常";
+        $("geminiPill").className = "quota-pill ok";
+        $("geminiMain").textContent = `本日 ${g.callsToday ?? 0} 回利用`;
+      }
+      $("geminiSub").textContent =
+        `最終成功: ${formatTimeJst(g.lastOkAt)}` +
+        (g.lastErr ? `\n直近エラー: ${g.lastErr}` : "\n直近エラー: なし");
+
+      // Groq
+      const r = latestQuota.groq || {};
+      const rRem = Math.max(0, Number(r.remainingCooldownSec || 0) - elapsedSec);
+      if (rRem > 0) {
+        $("groqPill").textContent = "制限中";
+        $("groqPill").className = "quota-pill ltd";
+        $("groqMain").textContent = `復旧まで ${formatRemaining(rRem)}`;
+      } else if (r.remReq !== null && r.remReq !== undefined) {
+        $("groqPill").textContent = "正常";
+        $("groqPill").className = "quota-pill ok";
+        $("groqMain").textContent = `残り ${r.remReq}${r.limReq ? "/" + r.limReq : ""} 回`;
+      } else {
+        $("groqPill").textContent = "正常";
+        $("groqPill").className = "quota-pill ok";
+        $("groqMain").textContent = `本日 ${r.callsToday ?? 0} 回利用`;
+      }
+      const tokInfo = (r.remTok !== null && r.remTok !== undefined)
+        ? `残りトークン: ${r.remTok}${r.limTok ? "/" + r.limTok : ""}（リセット ${r.resetTok || "-"}）`
+        : "トークン情報: 未取得";
+      $("groqSub").textContent =
+        `日次リセット目安: ${r.resetReq || "-"} / 本日${r.callsToday ?? 0}回` +
+        `\n${tokInfo}` +
+        (r.lastErr ? `\n直近エラー: ${r.lastErr}` : "");
+    }
+
+    function applyQuota(quota) {
+      if (!quota) return;
+      latestQuota = quota;
+      syncedAtMs = Date.now();
+      renderQuota();
     }
 
     async function callApi(action, extra = {}) {
@@ -294,6 +416,7 @@
       $("cooldownSeconds").value = data.cooldownSeconds ?? 5;
       $("cooldownMode").value = data.cooldownMode || "notice";
       updateBadge(Boolean(data.maintenanceMode));
+      applyQuota(data.quota);
       renderChats(data.chats || []);
       setLog(`認証成功（aiMode: ${data.aiMode}, maintenance: ${data.maintenanceMode}）`);
     }
@@ -311,6 +434,7 @@
       const data = await callApi("update_config", payload);
       $("maintenanceMode").checked = Boolean(data.maintenanceMode);
       updateBadge(Boolean(data.maintenanceMode));
+      applyQuota(data.quota);
       setLog(`設定を保存しました（maintenance: ${data.maintenanceMode}）`);
     }
 
@@ -331,6 +455,14 @@
       } catch (e) {
         lockPanel(false);
         setLog("認証エラー: " + e.message);
+      }
+    });
+
+    $("btnRefreshQuota").addEventListener("click", async () => {
+      try {
+        await refreshState();
+      } catch (e) {
+        setLog("更新エラー: " + e.message);
       }
     });
 
@@ -388,6 +520,11 @@
         setLog("エラー: " + err.message);
       }
     });
+
+    // 制限中の残り時間を1秒ごとにクライアント側でカウントダウン
+    setInterval(() => {
+      if (authenticated && latestQuota) renderQuota();
+    }, 1000);
 
     loadToken();
   </script>
