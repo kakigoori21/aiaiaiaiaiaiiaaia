@@ -26,7 +26,7 @@
       padding: 24px 16px 64px;
     }
     .wrap { max-width: 920px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge {
       font-size: 0.78rem;
       padding: 3px 10px;
@@ -56,6 +56,8 @@
       color: var(--text);
       font-size: 0.95rem;
     }
+    .pass-wrap { display: flex; gap: 8px; }
+    .pass-wrap input { flex: 1; }
     textarea { min-height: 84px; resize: vertical; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
     .check { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); font-size: 0.92rem; }
@@ -95,99 +97,106 @@
     }
     .msg { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #1e293b; }
     .msg-meta { color: var(--muted); font-size: 0.78rem; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>
       Duxa 管理パネル
-      <span id="modeBadge" class="badge">未接続</span>
+      <span id="modeBadge" class="badge">ロック中</span>
     </h1>
     <p class="sub">メンテナンスモードの切り替え・AIルーティング・履歴管理・一斉送信</p>
 
     <div class="card">
-      <h2>接続設定</h2>
+      <h2>認証・接続設定</h2>
       <div class="grid">
         <div>
           <label for="gasUrl">GAS Webアプリ URL (/exec)</label>
           <input id="gasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div>
-          <label for="adminToken">合言葉 (ADMIN_TOKEN)</label>
-          <input id="adminToken" type="password" placeholder="duxa-0102" />
+          <label for="adminToken">パスワード / 合言葉 (ADMIN_TOKEN)</label>
+          <div class="pass-wrap">
+            <input id="adminToken" type="password" placeholder="合言葉を入力" autocomplete="current-password" />
+            <button id="btnTogglePass" type="button">表示</button>
+          </div>
         </div>
       </div>
       <div class="row">
-        <button id="btnConnect" class="primary" type="button">接続して状態取得</button>
+        <button id="btnConnect" class="primary" type="button">認証して開く</button>
         <button id="btnSaveConn" type="button">接続情報を保存</button>
+        <button id="btnLock" class="warn" type="button">ロック / 消去</button>
       </div>
-      <div id="logBox" class="status-box">準備完了。URL と合言葉を入力して「接続して状態取得」を押してください。</div>
+      <div id="logBox" class="status-box">GAS URL と合言葉を入力して「認証して開く」を押してください。</div>
     </div>
 
-    <div class="card">
-      <h2>メンテナンスモード＆動作設定</h2>
-      <div class="row">
-        <label class="check">
-          <input id="maintenanceMode" type="checkbox" />
-          <span><strong>メンテナンスモードを有効にする</strong>（AI応答・履歴保存を停止）</span>
-        </label>
-        <label class="check">
-          <input id="maintenanceGroupSilent" type="checkbox" />
-          <span>メンテナンス中のグループは無音にする</span>
-        </label>
-      </div>
-      <div style="margin-top: 12px;">
-        <label for="maintenanceMessage">メンテナンス案内メッセージ</label>
-        <textarea id="maintenanceMessage"></textarea>
-      </div>
-      <div class="grid" style="margin-top: 12px;">
-        <div>
-          <label for="aiMode">AI モード</label>
-          <select id="aiMode">
-            <option value="auto">auto（Gemini → Groq）</option>
-            <option value="gemini_first">gemini_first</option>
-            <option value="groq_first">groq_first</option>
-            <option value="gemini_only">gemini_only</option>
-            <option value="groq_only">groq_only</option>
-          </select>
+    <div id="adminPanels" class="hidden">
+      <div class="card">
+        <h2>メンテナンスモード＆動作設定</h2>
+        <div class="row">
+          <label class="check">
+            <input id="maintenanceMode" type="checkbox" />
+            <span><strong>メンテナンスモードを有効にする</strong>（AI応答・履歴保存を停止）</span>
+          </label>
+          <label class="check">
+            <input id="maintenanceGroupSilent" type="checkbox" />
+            <span>メンテナンス中のグループは無音にする</span>
+          </label>
         </div>
-        <div>
-          <label for="cooldownSeconds">クールダウン（0〜60秒）</label>
-          <input id="cooldownSeconds" type="number" min="0" max="60" value="5" />
+        <div style="margin-top: 12px;">
+          <label for="maintenanceMessage">メンテナンス案内メッセージ</label>
+          <textarea id="maintenanceMessage"></textarea>
         </div>
-        <div>
-          <label for="cooldownMode">クールダウン時応答</label>
-          <select id="cooldownMode">
-            <option value="notice">notice（案内を返す）</option>
-            <option value="silent">silent（無音）</option>
-          </select>
+        <div class="grid" style="margin-top: 12px;">
+          <div>
+            <label for="aiMode">AI モード</label>
+            <select id="aiMode">
+              <option value="auto">auto（Gemini → Groq）</option>
+              <option value="gemini_first">gemini_first</option>
+              <option value="groq_first">groq_first</option>
+              <option value="gemini_only">gemini_only</option>
+              <option value="groq_only">groq_only</option>
+            </select>
+          </div>
+          <div>
+            <label for="cooldownSeconds">クールダウン（0〜60秒）</label>
+            <input id="cooldownSeconds" type="number" min="0" max="60" value="5" />
+          </div>
+          <div>
+            <label for="cooldownMode">クールダウン時応答</label>
+            <select id="cooldownMode">
+              <option value="notice">notice（案内を返す）</option>
+              <option value="silent">silent（無音）</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnSaveConfig" class="primary" type="button">設定を保存</button>
+          <button id="btnQuickMaint" class="warn" type="button">メンテナンス ON/OFF 即切替</button>
         </div>
       </div>
-      <div class="row">
-        <button id="btnSaveConfig" class="primary" type="button">設定を保存</button>
-        <button id="btnQuickMaint" class="warn" type="button">メンテナンス ON/OFF 即切替</button>
-      </div>
-    </div>
 
-    <div class="card">
-      <h2>チャット履歴</h2>
-      <table>
-        <thead>
-          <tr><th>chatKey</th><th>件数</th><th>操作</th></tr>
-        </thead>
-        <tbody id="chatTableBody">
-          <tr><td colspan="3" style="color:var(--muted)">未取得</td></tr>
-        </tbody>
-      </table>
-      <div id="historyBox" class="history-box">履歴を選択するとここに表示されます。</div>
-    </div>
+      <div class="card">
+        <h2>チャット履歴</h2>
+        <table>
+          <thead>
+            <tr><th>chatKey</th><th>件数</th><th>操作</th></tr>
+          </thead>
+          <tbody id="chatTableBody">
+            <tr><td colspan="3" style="color:var(--muted)">未取得</td></tr>
+          </tbody>
+        </table>
+        <div id="historyBox" class="history-box">履歴を選択するとここに表示されます。</div>
+      </div>
 
-    <div class="card">
-      <h2>ブロードキャスト送信</h2>
-      <label for="broadcastText">友だち追加済みユーザー全員へ送信</label>
-      <textarea id="broadcastText" placeholder="お知らせメッセージを入力..."></textarea>
-      <div class="row">
-        <button id="btnBroadcast" class="danger" type="button">一斉送信する</button>
+      <div class="card">
+        <h2>ブロードキャスト送信</h2>
+        <label for="broadcastText">友だち追加済みユーザー全員へ送信</label>
+        <textarea id="broadcastText" placeholder="お知らせメッセージを入力..."></textarea>
+        <div class="row">
+          <button id="btnBroadcast" class="danger" type="button">一斉送信する</button>
+        </div>
       </div>
     </div>
   </div>
@@ -195,6 +204,7 @@
   <script>
     const STORAGE_KEY = "duxa_admin_conn_v1";
     const $ = (id) => document.getElementById(id);
+    let authenticated = false;
 
     function loadConn() {
       try {
@@ -212,12 +222,31 @@
       setLog("接続情報をブラウザに保存しました。");
     }
 
+    function lockPanel(clearSaved = false) {
+      authenticated = false;
+      $("adminPanels").classList.add("hidden");
+      $("modeBadge").textContent = "ロック中";
+      $("modeBadge").className = "badge";
+      if (clearSaved) {
+        localStorage.removeItem(STORAGE_KEY);
+        $("adminToken").value = "";
+        setLog("保存済みの合言葉を消去してロックしました。");
+      } else {
+        setLog("ロックしました。再度「認証して開く」を押してください。");
+      }
+    }
+
     function setLog(msg) {
       $("logBox").textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
     }
 
     function updateBadge(isMaint) {
       const el = $("modeBadge");
+      if (!authenticated) {
+        el.textContent = "ロック中";
+        el.className = "badge";
+        return;
+      }
       if (isMaint) {
         el.textContent = "メンテナンス中";
         el.className = "badge maint";
@@ -274,6 +303,8 @@
 
     async function refreshState() {
       const data = await callApi("get_state");
+      authenticated = true;
+      $("adminPanels").classList.remove("hidden");
       $("maintenanceMode").checked = Boolean(data.maintenanceMode);
       $("maintenanceGroupSilent").checked = Boolean(data.maintenanceGroupSilent);
       $("maintenanceMessage").value = data.maintenanceMessage || "";
@@ -282,7 +313,7 @@
       $("cooldownMode").value = data.cooldownMode || "notice";
       updateBadge(Boolean(data.maintenanceMode));
       renderChats(data.chats || []);
-      setLog(`状態を取得しました（aiMode: ${data.aiMode}, maintenance: ${data.maintenanceMode}）`);
+      setLog(`認証成功（aiMode: ${data.aiMode}, maintenance: ${data.maintenanceMode}）`);
     }
 
     async function saveConfig(overrideMaint = null) {
@@ -301,13 +332,23 @@
       setLog(`設定を保存しました（maintenance: ${data.maintenanceMode}）`);
     }
 
+    $("btnTogglePass").addEventListener("click", () => {
+      const input = $("adminToken");
+      const isPass = input.type === "password";
+      input.type = isPass ? "text" : "password";
+      $("btnTogglePass").textContent = isPass ? "隠す" : "表示";
+    });
+
     $("btnSaveConn").addEventListener("click", saveConn);
+    $("btnLock").addEventListener("click", () => lockPanel(true));
+
     $("btnConnect").addEventListener("click", async () => {
       try {
-        saveConn();
         await refreshState();
+        saveConn();
       } catch (e) {
-        setLog("エラー: " + e.message);
+        lockPanel(false);
+        setLog("認証エラー: " + e.message);
       }
     });
 
