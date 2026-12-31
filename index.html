@@ -215,6 +215,24 @@
       </div>
 
       <div class="card">
+        <h2>合言葉の変更</h2>
+        <div class="grid">
+          <div>
+            <label for="newAdminToken">新しい合言葉（4文字以上）</label>
+            <input id="newAdminToken" type="password" placeholder="新しい合言葉を入力" autocomplete="new-password" />
+          </div>
+          <div>
+            <label for="newAdminTokenConfirm">新しい合言葉（確認用）</label>
+            <input id="newAdminTokenConfirm" type="password" placeholder="もう一度入力" autocomplete="new-password" />
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnChangeToken" class="warn" type="button">合言葉を変更する</button>
+          <button id="btnToggleNewPass" type="button">表示切替</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h2>チャット履歴</h2>
         <table>
           <thead>
@@ -317,7 +335,6 @@
       const elapsedSec = Math.max(0, Math.floor((Date.now() - syncedAtMs) / 1000));
       $("quotaDate").textContent = latestQuota.date || "-";
 
-      // Gemini
       const g = latestQuota.gemini || {};
       const gRem = Math.max(0, Number(g.remainingCooldownSec || 0) - elapsedSec);
       if (gRem > 0) {
@@ -333,7 +350,6 @@
         `最終成功: ${formatTimeJst(g.lastOkAt)}` +
         (g.lastErr ? `\n直近エラー: ${g.lastErr}` : "\n直近エラー: なし");
 
-      // Groq
       const r = latestQuota.groq || {};
       const rRem = Math.max(0, Number(r.remainingCooldownSec || 0) - elapsedSec);
       if (rRem > 0) {
@@ -445,6 +461,36 @@
       $("btnTogglePass").textContent = isPass ? "隠す" : "表示";
     });
 
+    $("btnToggleNewPass").addEventListener("click", () => {
+      const a = $("newAdminToken");
+      const b = $("newAdminTokenConfirm");
+      const nextType = a.type === "password" ? "text" : "password";
+      a.type = nextType;
+      b.type = nextType;
+    });
+
+    $("btnChangeToken").addEventListener("click", async () => {
+      const nextToken = $("newAdminToken").value.trim();
+      const confirmToken = $("newAdminTokenConfirm").value.trim();
+      if (nextToken.length < 4) {
+        return setLog("新しい合言葉は4文字以上で入力してください。");
+      }
+      if (nextToken !== confirmToken) {
+        return setLog("確認用の合言葉が一致しません。");
+      }
+      if (!confirm("合言葉を変更します。よろしいですか？")) return;
+      try {
+        await callApi("update_admin_token", { newToken });
+        $("adminToken").value = nextToken;
+        localStorage.setItem(STORAGE_KEY, nextToken);
+        $("newAdminToken").value = "";
+        $("newAdminTokenConfirm").value = "";
+        setLog("合言葉を変更し、保存済み情報も更新しました。");
+      } catch (e) {
+        setLog("変更エラー: " + e.message);
+      }
+    });
+
     $("btnSaveToken").addEventListener("click", saveToken);
     $("btnLock").addEventListener("click", () => lockPanel(true));
 
@@ -521,7 +567,6 @@
       }
     });
 
-    // 制限中の残り時間を1秒ごとにクライアント側でカウントダウン
     setInterval(() => {
       if (authenticated && latestQuota) renderQuota();
     }, 1000);
