@@ -11,7 +11,6 @@
       --panel-2: #0b1220;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
       --warn: #f59e0b;
       --danger: #ef4444;
       --ok: #22c55e;
@@ -56,7 +55,7 @@
       color: var(--text);
       font-size: 0.95rem;
     }
-    .pass-wrap { display: flex; gap: 8px; }
+    .pass-wrap { display: flex; gap: 8px; max-width: 440px; }
     .pass-wrap input { flex: 1; }
     textarea { min-height: 84px; resize: vertical; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
@@ -73,7 +72,6 @@
     button.primary { background: #0284c7; border-color: #0ea5e9; }
     button.warn { background: #b45309; border-color: #f59e0b; }
     button.danger { background: #991b1b; border-color: #ef4444; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .status-box {
       margin-top: 12px;
       padding: 10px 12px;
@@ -109,26 +107,18 @@
     <p class="sub">メンテナンスモードの切り替え・AIルーティング・履歴管理・一斉送信</p>
 
     <div class="card">
-      <h2>認証・接続設定</h2>
-      <div class="grid">
-        <div>
-          <label for="gasUrl">GAS Webアプリ URL (/exec)</label>
-          <input id="gasUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
-        </div>
-        <div>
-          <label for="adminToken">パスワード / 合言葉 (ADMIN_TOKEN)</label>
-          <div class="pass-wrap">
-            <input id="adminToken" type="password" placeholder="合言葉を入力" autocomplete="current-password" />
-            <button id="btnTogglePass" type="button">表示</button>
-          </div>
-        </div>
+      <h2>合言葉認証</h2>
+      <label for="adminToken">合言葉</label>
+      <div class="pass-wrap">
+        <input id="adminToken" type="password" placeholder="合言葉を入力" autocomplete="current-password" />
+        <button id="btnTogglePass" type="button">表示</button>
       </div>
       <div class="row">
         <button id="btnConnect" class="primary" type="button">認証して開く</button>
-        <button id="btnSaveConn" type="button">接続情報を保存</button>
+        <button id="btnSaveToken" type="button">合言葉を保存</button>
         <button id="btnLock" class="warn" type="button">ロック / 消去</button>
       </div>
-      <div id="logBox" class="status-box">GAS URL と合言葉を入力して「認証して開く」を押してください。</div>
+      <div id="logBox" class="status-box">合言葉を入力して「認証して開く」を押してください。</div>
     </div>
 
     <div id="adminPanels" class="hidden">
@@ -202,24 +192,21 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "duxa_admin_conn_v1";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx5O7djSVMshJHxr0tKqwcA1e_vDGQ8_swdw8K-UpMVUu1C56sgN4mgDK3ygcuNGOmI/exec";
+    const STORAGE_KEY = "duxa_admin_token_v1";
     const $ = (id) => document.getElementById(id);
     let authenticated = false;
 
-    function loadConn() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        if (saved.gasUrl) $("gasUrl").value = saved.gasUrl;
-        if (saved.token) $("adminToken").value = saved.token;
-      } catch (_) {}
+    function loadToken() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) $("adminToken").value = saved;
     }
 
-    function saveConn() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        gasUrl: $("gasUrl").value.trim(),
-        token: $("adminToken").value.trim()
-      }));
-      setLog("接続情報をブラウザに保存しました。");
+    function saveToken() {
+      const token = $("adminToken").value.trim();
+      if (!token) return setLog("合言葉を入力してください。");
+      localStorage.setItem(STORAGE_KEY, token);
+      setLog("合言葉をブラウザに保存しました。");
     }
 
     function lockPanel(clearSaved = false) {
@@ -257,20 +244,15 @@
     }
 
     async function callApi(action, extra = {}) {
-      const url = $("gasUrl").value.trim();
       const token = $("adminToken").value.trim();
-      if (!url || !token) {
-        throw new Error("GAS URL と合言葉を入力してください。");
-      }
-      const res = await fetch(url, {
+      if (!token) throw new Error("合言葉を入力してください。");
+      const res = await fetch(DEFAULT_GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ action, token, ...extra })
       });
       const data = await res.json();
-      if (!data.ok) {
-        throw new Error(data.error || "APIエラーが発生しました。");
-      }
+      if (!data.ok) throw new Error(data.error || "APIエラーが発生しました。");
       return data;
     }
 
@@ -339,13 +321,13 @@
       $("btnTogglePass").textContent = isPass ? "隠す" : "表示";
     });
 
-    $("btnSaveConn").addEventListener("click", saveConn);
+    $("btnSaveToken").addEventListener("click", saveToken);
     $("btnLock").addEventListener("click", () => lockPanel(true));
 
     $("btnConnect").addEventListener("click", async () => {
       try {
         await refreshState();
-        saveConn();
+        saveToken();
       } catch (e) {
         lockPanel(false);
         setLog("認証エラー: " + e.message);
@@ -407,7 +389,7 @@
       }
     });
 
-    loadConn();
+    loadToken();
   </script>
 </body>
 </html>
