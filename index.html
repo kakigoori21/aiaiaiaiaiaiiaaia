@@ -62,7 +62,7 @@
     .quota-pill.ok { color: #bbf7d0; border-color: var(--ok); background: rgba(34,197,94,.15); }
     .quota-pill.ltd { color: #fde68a; border-color: var(--warn); background: rgba(245,158,11,.18); }
     .quota-main { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
-    .quota-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+    .quota-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.5; white-space: pre-wrap; }
     label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
     input[type="text"], input[type="password"], input[type="number"], select, textarea {
       width: 100%;
@@ -115,6 +115,7 @@
     .msg { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #1e293b; }
     .msg-meta { color: var(--muted); font-size: 0.78rem; }
     .hidden { display: none; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -122,11 +123,12 @@
     <h1>
       Duxa 管理パネル
       <span id="modeBadge" class="badge">ロック中</span>
+      <span id="twoFaBadge" class="badge">2FA: 未確認</span>
     </h1>
-    <p class="sub">メンテナンスモード・AI利用状況・履歴管理・一斉送信</p>
+    <p class="sub">二段階合言葉・メンテナンスモード・AI利用状況・操作ログ・履歴管理・一斉送信</p>
 
     <div class="card">
-      <h2>合言葉認証</h2>
+      <h2>合言葉認証（一段階目：ADMIN_TOKEN）</h2>
       <label for="adminToken">合言葉</label>
       <div class="pass-wrap">
         <input id="adminToken" type="password" placeholder="合言葉を入力" autocomplete="current-password" />
@@ -141,6 +143,16 @@
     </div>
 
     <div id="adminPanels" class="hidden">
+      <div class="card">
+        <h2>二段階目の合言葉（ACTION_TOKEN / 変更・一斉送信時に必須）</h2>
+        <label for="actionToken">二段階目の合言葉（ブラウザには自動保存しません）</label>
+        <div class="pass-wrap">
+          <input id="actionToken" type="password" placeholder="設定変更・合言葉変更・一斉送信用の合言葉" autocomplete="off" />
+          <button id="btnToggleActionPass" type="button">表示</button>
+        </div>
+        <div class="hint">閲覧や履歴表示は一段階目のみで動作します。保存・切替・合言葉変更・一斉送信の直前に念押し確認を行います。</div>
+      </div>
+
       <div class="card">
         <h2>
           <span>AI 利用状況・残り時間</span>
@@ -209,13 +221,13 @@
           </div>
         </div>
         <div class="row">
-          <button id="btnSaveConfig" class="primary" type="button">設定を保存</button>
-          <button id="btnQuickMaint" class="warn" type="button">メンテナンス ON/OFF 即切替</button>
+          <button id="btnSaveConfig" class="primary" type="button">設定を保存（2FA必須）</button>
+          <button id="btnQuickMaint" class="warn" type="button">メンテナンス ON/OFF 即切替（2FA必須）</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>合言葉の変更</h2>
+        <h2>合言葉の変更（ADMIN_TOKEN / 2FA必須）</h2>
         <div class="grid">
           <div>
             <label for="newAdminToken">新しい合言葉（4文字以上）</label>
@@ -233,6 +245,18 @@
       </div>
 
       <div class="card">
+        <h2>管理操作ログ（直近20件）</h2>
+        <table>
+          <thead>
+            <tr><th>日時 (JST)</th><th>操作</th><th>詳細</th></tr>
+          </thead>
+          <tbody id="auditTableBody">
+            <tr><td colspan="3" style="color:var(--muted)">未取得</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
         <h2>チャット履歴</h2>
         <table>
           <thead>
@@ -246,11 +270,11 @@
       </div>
 
       <div class="card">
-        <h2>ブロードキャスト送信</h2>
+        <h2>ブロードキャスト送信（2FA必須）</h2>
         <label for="broadcastText">友だち追加済みユーザー全員へ送信</label>
         <textarea id="broadcastText" placeholder="お知らせメッセージを入力..."></textarea>
         <div class="row">
-          <button id="btnBroadcast" class="danger" type="button">一斉送信する</button>
+          <button id="btnBroadcast" class="danger" type="button">念押し確認して一斉送信</button>
         </div>
       </div>
     </div>
@@ -259,6 +283,7 @@
   <script>
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx5O7djSVMshJHxr0tKqwcA1e_vDGQ8_swdw8K-UpMVUu1C56sgN4mgDK3ygcuNGOmI/exec";
     const STORAGE_KEY = "duxa_admin_token_v1";
+    const PROTECTED_ACTIONS = ["update_config", "update_admin_token", "broadcast"];
     const $ = (id) => document.getElementById(id);
 
     let authenticated = false;
@@ -280,13 +305,14 @@
     function lockPanel(clearSaved = false) {
       authenticated = false;
       latestQuota = null;
+      $("actionToken").value = "";
       $("adminPanels").classList.add("hidden");
       $("modeBadge").textContent = "ロック中";
       $("modeBadge").className = "badge";
       if (clearSaved) {
         localStorage.removeItem(STORAGE_KEY);
         $("adminToken").value = "";
-        setLog("保存済みの合言葉を消去してロックしました。");
+        setLog("保存済みの合言葉と二段階入力を消去してロックしました。");
       } else {
         setLog("ロックしました。再度「認証して開く」を押してください。");
       }
@@ -309,6 +335,21 @@
       } else {
         el.textContent = "稼働中";
         el.className = "badge live";
+      }
+    }
+
+    function updateTwoFaBadge(hasActionToken) {
+      const el = $("twoFaBadge");
+      const entered = Boolean($("actionToken").value.trim());
+      if (!hasActionToken) {
+        el.textContent = "2FA: GAS未設定";
+        el.className = "badge";
+      } else if (entered) {
+        el.textContent = "2FA: 入力済み";
+        el.className = "badge live";
+      } else {
+        el.textContent = "2FA: 有効（未入力）";
+        el.className = "badge maint";
       }
     }
 
@@ -381,13 +422,41 @@
       renderQuota();
     }
 
+    function renderAuditLogs(logs) {
+      const tbody = $("auditTableBody");
+      if (!Array.isArray(logs) || logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">ログなし</td></tr>';
+        return;
+      }
+      tbody.innerHTML = "";
+      logs.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.at || "-")}</td>
+          <td>${escapeHtml(item.action || "-")}</td>
+          <td>${escapeHtml(item.detail || "-")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     async function callApi(action, extra = {}) {
       const token = $("adminToken").value.trim();
       if (!token) throw new Error("合言葉を入力してください。");
+
+      const payload = { action, token, ...extra };
+      if (PROTECTED_ACTIONS.indexOf(action) !== -1) {
+        const actionToken = $("actionToken").value.trim();
+        if (!actionToken) {
+          throw new Error("二段階目の合言葉（ACTION_TOKEN）を入力してください。");
+        }
+        payload.actionToken = actionToken;
+      }
+
       const res = await fetch(DEFAULT_GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, token, ...extra })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || "APIエラーが発生しました。");
@@ -432,33 +501,61 @@
       $("cooldownSeconds").value = data.cooldownSeconds ?? 5;
       $("cooldownMode").value = data.cooldownMode || "notice";
       updateBadge(Boolean(data.maintenanceMode));
+      updateTwoFaBadge(Boolean(data.hasActionToken));
       applyQuota(data.quota);
+      renderAuditLogs(data.auditLogs || []);
       renderChats(data.chats || []);
       setLog(`認証成功（aiMode: ${data.aiMode}, maintenance: ${data.maintenanceMode}）`);
     }
 
     async function saveConfig(overrideMaint = null) {
       const nextMaint = overrideMaint !== null ? overrideMaint : $("maintenanceMode").checked;
+      const nextSilent = $("maintenanceGroupSilent").checked;
+      const nextAiMode = $("aiMode").value;
+      const nextCooldown = Number($("cooldownSeconds").value || 0);
+      const nextCdMode = $("cooldownMode").value;
+      const nextMsg = $("maintenanceMessage").value.trim();
+
+      const summary = [
+        "【念押し確認】以下の内容で設定を変更します。",
+        `・メンテナンス: ${nextMaint ? "ON" : "OFF"}（グループ無音: ${nextSilent ? "ON" : "OFF"}）`,
+        `・AIモード: ${nextAiMode}`,
+        `・クールダウン: ${nextCooldown}秒 (${nextCdMode})`,
+        `・案内文: ${nextMsg || "(デフォルト)"}`
+      ].join("\n");
+
+      if (!confirm(summary)) return;
+
       const payload = {
         maintenanceMode: nextMaint,
-        maintenanceGroupSilent: $("maintenanceGroupSilent").checked,
-        maintenanceMessage: $("maintenanceMessage").value,
-        aiMode: $("aiMode").value,
-        cooldownSeconds: Number($("cooldownSeconds").value || 0),
-        cooldownMode: $("cooldownMode").value
+        maintenanceGroupSilent: nextSilent,
+        maintenanceMessage: nextMsg,
+        aiMode: nextAiMode,
+        cooldownSeconds: nextCooldown,
+        cooldownMode: nextCdMode
       };
       const data = await callApi("update_config", payload);
       $("maintenanceMode").checked = Boolean(data.maintenanceMode);
       updateBadge(Boolean(data.maintenanceMode));
       applyQuota(data.quota);
+      renderAuditLogs(data.auditLogs || []);
       setLog(`設定を保存しました（maintenance: ${data.maintenanceMode}）`);
     }
+
+    $("actionToken").addEventListener("input", () => updateTwoFaBadge(true));
 
     $("btnTogglePass").addEventListener("click", () => {
       const input = $("adminToken");
       const isPass = input.type === "password";
       input.type = isPass ? "text" : "password";
       $("btnTogglePass").textContent = isPass ? "隠す" : "表示";
+    });
+
+    $("btnToggleActionPass").addEventListener("click", () => {
+      const input = $("actionToken");
+      const isPass = input.type === "password";
+      input.type = isPass ? "text" : "password";
+      $("btnToggleActionPass").textContent = isPass ? "隠す" : "表示";
     });
 
     $("btnToggleNewPass").addEventListener("click", () => {
@@ -478,13 +575,14 @@
       if (nextToken !== confirmToken) {
         return setLog("確認用の合言葉が一致しません。");
       }
-      if (!confirm("合言葉を変更します。よろしいですか？")) return;
+      if (!confirm("【念押し確認】一段階目の合言葉（ADMIN_TOKEN）を変更します。よろしいですか？")) return;
       try {
-        await callApi("update_admin_token", { newToken });
+        const data = await callApi("update_admin_token", { newToken });
         $("adminToken").value = nextToken;
         localStorage.setItem(STORAGE_KEY, nextToken);
         $("newAdminToken").value = "";
         $("newAdminTokenConfirm").value = "";
+        renderAuditLogs(data.auditLogs || []);
         setLog("合言葉を変更し、保存済み情報も更新しました。");
       } catch (e) {
         setLog("変更エラー: " + e.message);
@@ -545,6 +643,7 @@
               `).join("")
             : "履歴は空です。";
         } else if (clearKey) {
+          if (!confirm(`【念押し確認】${clearKey} の履歴を削除しますか？`)) return;
           await callApi("clear_history", { chatKey: clearKey });
           $("historyBox").textContent = `${clearKey} の履歴を削除しました。`;
           await refreshState();
@@ -557,10 +656,12 @@
     $("btnBroadcast").addEventListener("click", async () => {
       const text = $("broadcastText").value.trim();
       if (!text) return setLog("送信メッセージを入力してください。");
-      if (!confirm("友だち追加済み全員へ一斉送信します。よろしいですか？")) return;
+      const preview = text.length > 120 ? text.slice(0, 120) + "..." : text;
+      if (!confirm(`【最終念押し】友だち追加済み全員へ一斉送信します。\n\n本文:\n${preview}`)) return;
       try {
-        await callApi("broadcast", { text });
+        const data = await callApi("broadcast", { text });
         $("broadcastText").value = "";
+        renderAuditLogs(data.auditLogs || []);
         setLog("ブロードキャストを送信しました。");
       } catch (err) {
         setLog("エラー: " + err.message);
