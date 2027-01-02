@@ -72,31 +72,14 @@
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(30, 41, 59, 0.96));
       border-color: rgba(56, 189, 248, 0.45);
     }
-    .welcome-title {
-      font-size: 1.18rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
+    .welcome-title { font-size: 1.18rem; font-weight: 700; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 768px) {
       .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       h1 { font-size: 1.35rem; }
     }
-    label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    select,
-    textarea {
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
       width: 100%;
       min-height: 44px;
       padding: 10px 12px;
@@ -108,12 +91,7 @@
       font-family: inherit;
     }
     textarea { min-height: 112px; resize: vertical; }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .row > * { flex: 1 1 auto; }
     .row .fit { flex: 0 0 auto; }
     button {
@@ -126,164 +104,53 @@
       cursor: pointer;
       color: #0f172a;
       background: var(--accent);
-      transition: background 0.15s ease, opacity 0.15s ease;
       touch-action: manipulation;
     }
     button:hover { background: var(--accent-hover); }
-    button.secondary {
-      background: var(--panel-alt);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    button.secondary:hover { background: #263449; }
+    button.secondary { background: var(--panel-alt); color: var(--text); border-color: var(--border); }
     button.danger { background: var(--danger); color: #fff; }
-    button.danger:hover { opacity: 0.92; }
-    button.preset-btn {
-      min-height: 38px;
-      padding: 7px 12px;
-      font-size: 0.84rem;
-      background: var(--panel-alt);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    button.preset-btn:hover { background: #263449; border-color: var(--accent); }
+    button.preset-btn { min-height: 38px; padding: 7px 12px; font-size: 0.84rem; background: var(--panel-alt); color: var(--text); border-color: var(--border); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      min-height: 28px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      background: #334155;
-      color: var(--text);
-      white-space: nowrap;
-    }
+    .badge { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #334155; color: var(--text); white-space: nowrap; }
     .badge.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
     .badge.warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
     .badge.user { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .switch-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 40px;
-      margin: 8px 0;
-      font-size: 0.94rem;
-    }
-    .switch-line input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      flex: 0 0 auto;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .kv {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.88rem;
-      padding: 7px 0;
-      border-bottom: 1px dashed #263449;
-    }
+    .switch-line { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: 8px 0; font-size: 0.94rem; }
+    .switch-line input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer; }
+    .kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.88rem; padding: 7px 0; border-bottom: 1px dashed #263449; }
     .kv:last-child { border-bottom: none; }
-    .list-box {
-      max-height: 280px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    .provider-box {
       background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
     }
-    .list-item {
+    .provider-head {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      min-height: 48px;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.88rem;
-      word-break: break-all;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
     }
+    .list-box { max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-alt); }
+    .list-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.88rem; word-break: break-all; }
     .list-item.selectable { cursor: pointer; }
     .list-item:last-child { border-bottom: none; }
     .list-item.active { background: rgba(56, 189, 248, 0.16); }
-    .history-box {
-      max-height: 300px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--panel-alt);
-      font-size: 0.88rem;
-    }
-    .msg {
-      padding: 9px 11px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      background: #1e293b;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg.assistant {
-      border-left: 3px solid var(--accent);
-      background: #17253a;
-    }
-    .msg .meta {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .log-list {
-      max-height: 220px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-    }
-    .log-row {
-      padding: 6px 0;
-      border-bottom: 1px dashed #263449;
-      word-break: break-word;
-    }
+    .history-box { max-height: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-alt); font-size: 0.88rem; }
+    .msg { padding: 9px 11px; border-radius: 10px; margin-bottom: 8px; background: #1e293b; white-space: pre-wrap; word-break: break-word; }
+    .msg.assistant { border-left: 3px solid var(--accent); background: #17253a; }
+    .msg .meta { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .log-list { max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; }
+    .log-row { padding: 6px 0; border-bottom: 1px dashed #263449; word-break: break-word; }
     .log-row:last-child { border-bottom: none; }
-    .toast {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      margin: 0 auto;
-      max-width: 460px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: #0f172a;
-      border: 1px solid var(--accent);
-      color: var(--text);
-      font-size: 0.9rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      display: none;
-      z-index: 999;
-      text-align: center;
-    }
+    .toast { position: fixed; left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 460px; padding: 12px 16px; border-radius: 12px; background: #0f172a; border: 1px solid var(--accent); color: var(--text); font-size: 0.9rem; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45); display: none; z-index: 999; text-align: center; }
     .toast.err { border-color: var(--danger); }
     .hidden { display: none !important; }
-    .save-bar {
-      position: sticky;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      z-index: 20;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-    }
-    @media (max-width: 520px) {
-      .row .full-mobile { flex: 1 1 100%; }
-    }
+    .save-bar { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 20; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42); }
+    @media (max-width: 520px) { .row .full-mobile { flex: 1 1 100%; } }
   </style>
 </head>
 <body>
@@ -301,36 +168,19 @@
       </div>
     </header>
 
-    <!-- ログインカード（URL非表示 / UserID＋パスコード認証） -->
     <section id="loginCard" class="card" style="max-width: 480px; margin: 24px auto;">
       <h2>管理者ログイン</h2>
       <label for="userIdInput">UserID</label>
-      <input
-        id="userIdInput"
-        type="text"
-        placeholder="例: owner"
-        autocomplete="username"
-        autocapitalize="none"
-        spellcheck="false"
-      />
+      <input id="userIdInput" type="text" placeholder="例: owner" autocomplete="username" autocapitalize="none" spellcheck="false" />
       <label for="passcodeInput" style="margin-top: 12px;">パスコード</label>
-      <input
-        id="passcodeInput"
-        type="password"
-        placeholder="パスコードを入力"
-        autocomplete="current-password"
-      />
+      <input id="passcodeInput" type="password" placeholder="パスコードを入力" autocomplete="current-password" />
       <div class="row" style="margin-top: 14px;">
         <button id="loginBtn" class="full-mobile" type="button">ログイン</button>
       </div>
-      <div class="sub" style="margin-top: 10px;">
-        ※ 接続先URLは非表示で事前設定済みです。登録されたUserIDとパスコードでログインできます。
-      </div>
+      <div class="sub" style="margin-top: 10px;">※ 接続先URLは非表示で事前設定済みです。</div>
     </section>
 
-    <!-- ダッシュボード -->
     <div id="dashboard" class="hidden">
-      <!-- ウェルカムバナー -->
       <section id="welcomeBanner" class="card welcome-banner">
         <div>
           <div id="welcomeTitle" class="welcome-title">ようこそ！</div>
@@ -339,11 +189,39 @@
         <span id="welcomeRolePill" class="badge user">OPERATOR</span>
       </section>
 
+      <!-- 独立コーナー：AIの稼働状況・再開予定時刻 -->
+      <section class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h2 style="margin: 0;">AI 稼働状況</h2>
+          <span id="aiOverallBadge" class="badge">確認中</span>
+        </div>
+        <div class="grid-2">
+          <div class="provider-box">
+            <div class="provider-head">
+              <span>Gemini</span>
+              <span id="geminiHealthBadge" class="badge">-</span>
+            </div>
+            <div class="kv"><span>稼働ステータス</span><span id="geminiHealthText">-</span></div>
+            <div class="kv"><span>制限残り時間</span><span id="geminiCooldownText">-</span></div>
+            <div class="kv"><span>稼働再開予定（JST）</span><span id="geminiResumeAt">-</span></div>
+          </div>
+          <div class="provider-box">
+            <div class="provider-head">
+              <span>Groq</span>
+              <span id="groqHealthBadge" class="badge">-</span>
+            </div>
+            <div class="kv"><span>稼働ステータス</span><span id="groqHealthText">-</span></div>
+            <div class="kv"><span>制限残り時間</span><span id="groqCooldownText">-</span></div>
+            <div class="kv"><span>稼働再開予定（JST）</span><span id="groqResumeAt">-</span></div>
+          </div>
+        </div>
+      </section>
+
       <div class="grid-2">
         <section class="card">
-          <h2>AI クォータ・稼働状況</h2>
+          <h2>AI クォータ・セッション情報</h2>
           <div class="kv"><span>ログイン中</span><span id="currentUserInfo">-</span></div>
-          <div class="kv"><span>日付（JST）</span><span id="quotaDate">-</span></div>
+          <div class="kv"><span>現在時刻（JST）</span><span id="quotaDate">-</span></div>
           <div class="kv"><span>Gemini 利用回数</span><span id="geminiCalls">-</span></div>
           <div class="kv"><span>Gemini 状態</span><span id="geminiState">-</span></div>
           <div class="kv"><span>Groq 利用回数</span><span id="groqCalls">-</span></div>
@@ -396,7 +274,6 @@
         </section>
       </div>
 
-      <!-- 口調プロンプト編集 -->
       <section class="card">
         <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
           <h2 style="margin: 0;">口調・システムプロンプト</h2>
@@ -414,7 +291,6 @@
         </div>
       </section>
 
-      <!-- 複数ユーザー管理（UserID・パスコード・名前） -->
       <section id="userManageCard" class="card hidden">
         <h2>登録ユーザー管理（UserID・パスコード・名前）</h2>
         <div class="grid-2">
@@ -433,13 +309,13 @@
           <div>
             <label for="regRoleSelect">権限</label>
             <select id="regRoleSelect">
-              <option value="operator">operator（一般管理）</option>
-              <option value="owner">owner（全権限・ユーザー管理）</option>
+              <option value="operator">operator（一般管理・2FAあり）</option>
+              <option value="owner">owner（管理者・2FAなし）</option>
             </select>
           </div>
         </div>
         <div class="row" style="margin-top: 12px;">
-          <button id="saveUserBtn" class="full-mobile" type="button">ユーザーを追加・更新（2FA必須）</button>
+          <button id="saveUserBtn" class="full-mobile" type="button">ユーザーを追加・更新</button>
           <button id="clearUserFormBtn" class="secondary fit" type="button">入力クリア</button>
         </div>
         <div id="userListBox" class="list-box" style="margin-top: 12px;">
@@ -447,13 +323,12 @@
         </div>
       </section>
 
-      <!-- 二段階認証＋設定保存（スマホ固定バー） -->
       <section class="card save-bar">
-        <h2>設定の保存（二段階認証）</h2>
+        <h2 id="saveBarTitle">設定の保存</h2>
         <div class="row">
-          <div style="min-width: 220px;">
-            <label for="actionTokenInput">二段階目の合言葉（ACTION_TOKEN）</label>
-            <input id="actionTokenInput" type="password" placeholder="保存・ユーザー管理・送信で必須" autocomplete="off" />
+          <div id="actionTokenWrap" style="min-width: 220px;">
+            <label for="actionTokenInput">二段階目の合言葉（ACTION_TOKEN / operator必須）</label>
+            <input id="actionTokenInput" type="password" placeholder="一般ユーザーは必須" autocomplete="off" />
           </div>
           <div class="full-mobile" style="align-self: flex-end;">
             <button id="saveConfigBtn" class="full-mobile" style="width: 100%;" type="button">設定を保存</button>
@@ -461,13 +336,10 @@
         </div>
       </section>
 
-      <!-- 会話履歴・チャット管理 -->
       <div class="grid-2">
         <section class="card">
           <h2>登録チャット一覧</h2>
-          <div id="chatList" class="list-box">
-            <div class="list-item"><span class="sub">チャットがありません</span></div>
-          </div>
+          <div id="chatList" class="list-box"><div class="list-item"><span class="sub">チャットがありません</span></div></div>
           <div class="row" style="margin-top: 10px;">
             <button id="clearHistoryBtn" class="danger full-mobile" type="button" disabled>選択チャットの履歴を消去</button>
           </div>
@@ -475,13 +347,10 @@
 
         <section class="card">
           <h2>会話履歴プレビュー <span id="selectedChatLabel" class="sub"></span></h2>
-          <div id="historyBox" class="history-box">
-            <div class="sub">一覧からチャットを選択してください。</div>
-          </div>
+          <div id="historyBox" class="history-box"><div class="sub">一覧からチャットを選択してください。</div></div>
         </section>
       </div>
 
-      <!-- 一斉送信・移行用合言葉変更 -->
       <div class="grid-2">
         <section class="card">
           <h2>LINE 一斉送信（Broadcast）</h2>
@@ -504,12 +373,9 @@
         </section>
       </div>
 
-      <!-- 監査ログ -->
       <section class="card">
         <h2>管理操作ログ（直近20件）</h2>
-        <div id="auditLogList" class="log-list">
-          <div class="sub">ログがありません。</div>
-        </div>
+        <div id="auditLogList" class="log-list"><div class="sub">ログがありません。</div></div>
       </section>
     </div>
   </div>
@@ -517,9 +383,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ここにGAS WebアプリURLを固定設定（ログイン画面には表示しない）
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbx5O7djSVMshJHxr0tKqwcA1e_vDGQ8_swdw8K-UpMVUu1C56sgN4mgDK3ygcuNGOmI/exec";
-    const SESSION_AUTH_KEY = "duxa_admin_auth_v3";
+    const SESSION_AUTH_KEY = "duxa_admin_auth_v4";
 
     const PROMPT_PRESETS = {
       polite: [
@@ -529,7 +394,6 @@
         "見出しや箇条書き、「事実：」「推測：」のようなラベルやテロップ表記は使わず、LINEのトークのように自然な文章で返答してください。",
         "グループチャットでも文脈を踏まえてテンポよく返答してください。"
       ].join("\n"),
-
       friendly: [
         "あなたは日本語で会話するAIアシスタント「Duxa」です。",
         "一人称は必ず「Duxa」を使用してください（「私」「僕」「俺」などは使用しないでください）。",
@@ -537,7 +401,6 @@
         "見出しや箇条書き、「事実：」「推測：」のようなラベルやテロップ表記は使わず、LINEのトークのように自然な会話文だけで返答してください。",
         "グループチャットでもみんなのノリや文脈に合わせて返答してください。"
       ].join("\n"),
-
       cool: [
         "あなたは日本語で会話するAIアシスタント「Duxa」です。",
         "一人称は必ず「Duxa」を使用してください（「私」「僕」「俺」などは使用しないでください）。",
@@ -552,18 +415,22 @@
       passcode: "",
       name: "",
       role: "operator",
+      requiresTwoFa: true,
       defaultSystemPrompt: PROMPT_PRESETS.polite,
-      selectedChatKey: ""
+      selectedChatKey: "",
+      maintenanceMode: false,
+      quota: {
+        gemini: { callsToday: 0, lastErr: null, retryUntilMs: 0 },
+        groq: { callsToday: 0, lastErr: null, retryUntilMs: 0, remReq: null, limReq: null }
+      }
     };
+
+    let jstClockTimer = null;
 
     const $ = (id) => document.getElementById(id);
 
     function escapeHtml_(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function showToast(msg, isErr = false) {
@@ -572,19 +439,14 @@
       el.className = "toast" + (isErr ? " err" : "");
       el.style.display = "block";
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        el.style.display = "none";
-      }, 3200);
+      showToast._timer = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
     async function callApi(payload) {
       const res = await fetch(DEFAULT_GAS_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(Object.assign({
-          userId: state.userId,
-          passcode: state.passcode
-        }, payload))
+        body: JSON.stringify(Object.assign({ userId: state.userId, passcode: state.passcode }, payload))
       });
       if (!res.ok) throw new Error("通信エラー (HTTP " + res.status + ")");
       const data = await res.json();
@@ -593,35 +455,153 @@
     }
 
     function getGreetingByJst_() {
-      const hour = Number(
-        new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Tokyo",
-          hour: "2-digit",
-          hour12: false
-        }).format(new Date())
-      );
+      const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tokyo", hour: "2-digit", hour12: false }).format(new Date()));
       if (hour >= 5 && hour < 11) return "おはようございます";
       if (hour >= 11 && hour < 18) return "こんにちは";
       return "こんばんは";
     }
 
-    function renderWelcome(user) {
+    function formatJstDateTimeSeconds_(ms) {
+      const date = typeof ms === "number" ? new Date(ms) : new Date();
+      const parts = new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(date);
+
+      const map = {};
+      parts.forEach((p) => { map[p.type] = p.value; });
+      return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second}`;
+    }
+
+    function resolveRetryUntilMs_(providerObj, nowMs) {
+      if (!providerObj) return 0;
+      const direct = Number(providerObj.retryUntil || 0);
+      if (Number.isFinite(direct) && direct > nowMs) return direct;
+      const remSec = Number(providerObj.remainingCooldownSec || 0);
+      if (Number.isFinite(remSec) && remSec > 0) return nowMs + remSec * 1000;
+      return 0;
+    }
+
+    function renderAiHealthLive_() {
+      const nowMs = Date.now();
+      const g = state.quota.gemini || {};
+      const r = state.quota.groq || {};
+
+      const gRemSec = g.retryUntilMs > nowMs ? Math.ceil((g.retryUntilMs - nowMs) / 1000) : 0;
+      const rRemSec = r.retryUntilMs > nowMs ? Math.ceil((r.retryUntilMs - nowMs) / 1000) : 0;
+
+      // Gemini 稼働状況
+      if (state.maintenanceMode) {
+        $("geminiHealthBadge").className = "badge warn";
+        $("geminiHealthBadge").textContent = "停止中";
+        $("geminiHealthText").textContent = "メンテナンス停止中";
+      } else if (gRemSec > 0) {
+        $("geminiHealthBadge").className = "badge err";
+        $("geminiHealthBadge").textContent = "制限中";
+        $("geminiHealthText").textContent = "レート制限・クールダウン中";
+      } else if (g.lastErr) {
+        $("geminiHealthBadge").className = "badge warn";
+        $("geminiHealthBadge").textContent = "注意";
+        $("geminiHealthText").textContent = "直近エラーあり（復旧可）";
+      } else {
+        $("geminiHealthBadge").className = "badge ok";
+        $("geminiHealthBadge").textContent = "稼働中";
+        $("geminiHealthText").textContent = "正常稼働中";
+      }
+      $("geminiCooldownText").textContent = gRemSec > 0 ? `${gRemSec} 秒` : "なし";
+      $("geminiResumeAt").textContent = gRemSec > 0 ? formatJstDateTimeSeconds_(g.retryUntilMs) : "待機なし（稼働中）";
+
+      // Groq 稼働状況
+      if (state.maintenanceMode) {
+        $("groqHealthBadge").className = "badge warn";
+        $("groqHealthBadge").textContent = "停止中";
+        $("groqHealthText").textContent = "メンテナンス停止中";
+      } else if (rRemSec > 0) {
+        $("groqHealthBadge").className = "badge err";
+        $("groqHealthBadge").textContent = "制限中";
+        $("groqHealthText").textContent = "レート制限・クールダウン中";
+      } else if (r.lastErr) {
+        $("groqHealthBadge").className = "badge warn";
+        $("groqHealthBadge").textContent = "注意";
+        $("groqHealthText").textContent = "直近エラーあり（復旧可）";
+      } else {
+        $("groqHealthBadge").className = "badge ok";
+        $("groqHealthBadge").textContent = "稼働中";
+        $("groqHealthText").textContent = "正常稼働中";
+      }
+      $("groqCooldownText").textContent = rRemSec > 0 ? `${rRemSec} 秒` : "なし";
+      $("groqResumeAt").textContent = rRemSec > 0 ? formatJstDateTimeSeconds_(r.retryUntilMs) : "待機なし（稼働中）";
+
+      // 全体バッジ
+      if (state.maintenanceMode) {
+        $("aiOverallBadge").className = "badge warn";
+        $("aiOverallBadge").textContent = "メンテ停止";
+      } else if (gRemSec > 0 && rRemSec > 0) {
+        $("aiOverallBadge").className = "badge err";
+        $("aiOverallBadge").textContent = "両方制限中";
+      } else if (gRemSec > 0 || rRemSec > 0) {
+        $("aiOverallBadge").className = "badge warn";
+        $("aiOverallBadge").textContent = "一部制限中";
+      } else {
+        $("aiOverallBadge").className = "badge ok";
+        $("aiOverallBadge").textContent = "全系稼働中";
+      }
+
+      // クォータ欄の以前の表示形式も同期
+      $("geminiCalls").textContent = (g.callsToday ?? 0) + " 回";
+      $("geminiState").textContent =
+        gRemSec > 0 ? "制限中（残り " + gRemSec + "秒）" : (g.lastErr ? "直近エラーあり" : "正常");
+
+      $("groqCalls").textContent = (r.callsToday ?? 0) + " 回";
+      $("groqRem").textContent =
+        rRemSec > 0
+          ? "制限中（残り " + rRemSec + "秒）"
+          : (r.remReq !== null && r.remReq !== undefined ? r.remReq + " / " + (r.limReq ?? "?") + " 回" : "-");
+    }
+
+    function syncJstClock_() {
+      if ($("dashboard").classList.contains("hidden")) return;
+      $("quotaDate").textContent = formatJstDateTimeSeconds_();
+      renderAiHealthLive_();
+    }
+
+    function startJstClock_() {
+      if (jstClockTimer !== null) return;
+      syncJstClock_();
+      jstClockTimer = setInterval(syncJstClock_, 1000);
+    }
+
+    function stopJstClock_() {
+      if (jstClockTimer === null) return;
+      clearInterval(jstClockTimer);
+      jstClockTimer = null;
+    }
+
+    function renderWelcome(user, requiresTwoFa) {
       const uid = (user && user.userId) || state.userId || "ゲスト";
       const name = (user && (user.name || user.label)) || uid;
       const role = (user && user.role) || "operator";
+      const need2fa = typeof requiresTwoFa === "boolean" ? requiresTwoFa : role !== "owner";
+
       state.name = name;
       state.role = role;
+      state.requiresTwoFa = need2fa;
 
-      const greeting = getGreetingByJst_();
-      $("welcomeTitle").textContent = `${greeting}、${name}さん！ようこそ。`;
-      $("welcomeSub").textContent =
-        `UserID: ${uid} ／ ${role === "owner" ? "オーナー権限（全操作・ユーザー管理可）" : "オペレーター権限"}`;
+      $("welcomeTitle").textContent = `${getGreetingByJst_()}、${name}さん！ようこそ。`;
+      $("welcomeSub").textContent = `UserID: ${uid} ／ ${role === "owner" ? "管理者（2FA不要）" : "一般（2FA必須）"}`;
       $("welcomeRolePill").textContent = role === "owner" ? "OWNER" : "OPERATOR";
 
       const badge = $("userBadge");
       badge.textContent = `${name}（${uid}）`;
       badge.classList.remove("hidden");
       $("currentUserInfo").textContent = `${name} / ${uid} [${role}]`;
+      $("twoFaState").textContent = need2fa ? "必須（一般）" : "不要（管理者）";
 
       const isOwner = role === "owner";
       $("userManageCard").classList.toggle("hidden", !isOwner);
@@ -629,41 +609,59 @@
       $("updateTokenBtn").disabled = !isOwner;
       $("ownerOnlyBroadcastNote").classList.toggle("hidden", isOwner);
       $("ownerOnlyTokenNote").classList.toggle("hidden", isOwner);
+
+      $("actionTokenWrap").classList.toggle("hidden", !need2fa);
+      $("saveBarTitle").textContent = need2fa ? "設定の保存（二段階認証）" : "設定の保存（管理者・2FA不要）";
+      $("saveUserBtn").textContent = need2fa ? "ユーザーを追加・更新（2FA必須）" : "ユーザーを追加・更新";
+    }
+
+    function requireActionTokenIfNeeded_() {
+      if (!state.requiresTwoFa) return "";
+      const token = $("actionTokenInput").value.trim();
+      if (!token) {
+        showToast("一般ユーザーは二段階目の合言葉（ACTION_TOKEN）が必須です。", true);
+        return null;
+      }
+      return token;
     }
 
     function updatePromptCounter() {
       $("promptCount").textContent = $("systemPromptInput").value.length + " / 2000";
     }
 
-    function renderQuota(q) {
+    function renderQuota(q, serverTimeJst) {
       if (!q) return;
-      $("quotaDate").textContent = q.date || "-";
+      const nowMs = Date.now();
       const g = q.gemini || {};
       const r = q.groq || {};
-      $("geminiCalls").textContent = (g.callsToday ?? 0) + " 回";
-      $("geminiState").textContent =
-        g.remainingCooldownSec > 0
-          ? "制限中（残り " + g.remainingCooldownSec + "秒）"
-          : (g.lastErr ? "直近エラーあり" : "正常");
-      $("groqCalls").textContent = (r.callsToday ?? 0) + " 回";
-      $("groqRem").textContent =
-        r.remReq !== null && r.remReq !== undefined
-          ? r.remReq + " / " + (r.limReq ?? "?") + " 回"
-          : "-";
+
+      state.quota = {
+        gemini: {
+          callsToday: g.callsToday ?? 0,
+          lastErr: g.lastErr || null,
+          retryUntilMs: resolveRetryUntilMs_(g, nowMs)
+        },
+        groq: {
+          callsToday: r.callsToday ?? 0,
+          lastErr: r.lastErr || null,
+          retryUntilMs: resolveRetryUntilMs_(r, nowMs),
+          remReq: r.remReq,
+          limReq: r.limReq
+        }
+      };
+
+      $("quotaDate").textContent = serverTimeJst || formatJstDateTimeSeconds_();
+      renderAiHealthLive_();
     }
 
     function renderLogs(logs) {
       const box = $("auditLogList");
-      if (!Array.isArray(logs) || logs.length === 0) {
-        box.innerHTML = '<div class="sub">ログがありません。</div>';
-        return;
-      }
+      if (!Array.isArray(logs) || logs.length === 0) { box.innerHTML = '<div class="sub">ログがありません。</div>'; return; }
       box.innerHTML = "";
       logs.forEach((l) => {
         const div = document.createElement("div");
         div.className = "log-row";
-        const actor = l.actor ? ` (${l.actor})` : "";
-        div.textContent = `[${l.at}]${actor} ${l.action} — ${l.detail}`;
+        div.textContent = `[${l.at}]${l.actor ? ` (${l.actor})` : ""} ${l.action} — ${l.detail}`;
         box.appendChild(div);
       });
     }
@@ -679,13 +677,9 @@
       chats.forEach((c) => {
         const item = document.createElement("div");
         item.className = "list-item selectable" + (c.chatKey === state.selectedChatKey ? " active" : "");
-        const name = document.createElement("span");
-        name.textContent = c.chatKey;
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = c.count + "件";
-        item.appendChild(name);
-        item.appendChild(badge);
+        const name = document.createElement("span"); name.textContent = c.chatKey;
+        const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = c.count + "件";
+        item.appendChild(name); item.appendChild(badge);
         item.addEventListener("click", () => selectChat(c.chatKey));
         list.appendChild(item);
       });
@@ -694,27 +688,19 @@
     function renderUserList(users) {
       const box = $("userListBox");
       if (!Array.isArray(users) || users.length === 0) {
-        box.innerHTML = '<div class="list-item"><span class="sub">登録ユーザーはまだありません（初期移行中は ADMIN_TOKEN が有効）。</span></div>';
+        box.innerHTML = '<div class="list-item"><span class="sub">登録ユーザーはまだありません。</span></div>';
         return;
       }
       box.innerHTML = "";
       users.forEach((u) => {
         const row = document.createElement("div");
         row.className = "list-item";
-
         const info = document.createElement("div");
-        info.innerHTML =
-          `<strong>${escapeHtml_(u.name || u.userId)}</strong> ` +
-          `<span class="sub">@${escapeHtml_(u.userId)}</span> ` +
-          `<span class="badge">${escapeHtml_(u.role || "operator")}</span>`;
-
+        info.innerHTML = `<strong>${escapeHtml_(u.name || u.userId)}</strong> <span class="sub">@${escapeHtml_(u.userId)}</span> <span class="badge">${escapeHtml_(u.role || "operator")}</span>`;
         const actions = document.createElement("div");
         actions.className = "row fit";
-
         const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "preset-btn fit";
-        editBtn.textContent = "編集";
+        editBtn.type = "button"; editBtn.className = "preset-btn fit"; editBtn.textContent = "編集";
         editBtn.addEventListener("click", () => {
           $("regUserIdInput").value = u.userId;
           $("regNameInput").value = u.name || u.userId;
@@ -723,18 +709,12 @@
           $("regUserIdInput").dataset.editing = "1";
           showToast(`${u.name || u.userId}（${u.userId}）をフォームに読み込みました。`);
         });
-
         const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger preset-btn fit";
-        delBtn.textContent = "削除";
+        delBtn.type = "button"; delBtn.className = "danger preset-btn fit"; delBtn.textContent = "削除";
         delBtn.disabled = u.userId === state.userId;
         delBtn.addEventListener("click", () => deleteRegisteredUser(u.userId, u.name || u.userId));
-
-        actions.appendChild(editBtn);
-        actions.appendChild(delBtn);
-        row.appendChild(info);
-        row.appendChild(actions);
+        actions.appendChild(editBtn); actions.appendChild(delBtn);
+        row.appendChild(info); row.appendChild(actions);
         box.appendChild(row);
       });
     }
@@ -758,21 +738,15 @@
     }
 
     async function deleteRegisteredUser(targetUserId, targetName) {
-      const actionToken = $("actionTokenInput").value.trim();
-      if (!actionToken) return showToast("二段階目の合言葉（ACTION_TOKEN）を入力してください。", true);
+      const actionToken = requireActionTokenIfNeeded_();
+      if (actionToken === null) return;
       if (!confirm(`${targetName}（${targetUserId}）を削除しますか？`)) return;
       try {
-        const data = await callApi({
-          action: "delete_user",
-          actionToken,
-          targetUserId
-        });
+        const data = await callApi({ action: "delete_user", actionToken, targetUserId });
         renderLogs(data.auditLogs);
         await loadUsersIfOwner();
         showToast(`${targetName}（${targetUserId}）を削除しました。`);
-      } catch (err) {
-        showToast(err.message, true);
-      }
+      } catch (err) { showToast(err.message, true); }
     }
 
     async function selectChat(chatKey) {
@@ -785,26 +759,15 @@
       try {
         const data = await callApi({ action: "get_history", chatKey });
         const box = $("historyBox");
-        if (!Array.isArray(data.history) || data.history.length === 0) {
-          box.innerHTML = '<div class="sub">履歴はありません。</div>';
-          return;
-        }
+        if (!Array.isArray(data.history) || data.history.length === 0) { box.innerHTML = '<div class="sub">履歴はありません。</div>'; return; }
         box.innerHTML = "";
         data.history.forEach((m) => {
           const wrap = document.createElement("div");
           wrap.className = "msg" + (m.role === "assistant" ? " assistant" : "");
-          const meta = document.createElement("div");
-          meta.className = "meta";
-          meta.textContent = `${m.speaker || m.role}  ${m.at ? m.at.slice(0, 19).replace("T", " ") : ""}`;
-          const text = document.createElement("div");
-          text.textContent = m.text || "";
-          wrap.appendChild(meta);
-          wrap.appendChild(text);
+          wrap.innerHTML = `<div class="meta">${escapeHtml_(m.speaker || m.role)}  ${escapeHtml_(m.at ? m.at.slice(0, 19).replace("T", " ") : "")}</div><div>${escapeHtml_(m.text || "")}</div>`;
           box.appendChild(wrap);
         });
-      } catch (err) {
-        showToast(err.message, true);
-      }
+      } catch (err) { showToast(err.message, true); }
     }
 
     async function loadState() {
@@ -814,22 +777,18 @@
       $("refreshBtn").classList.remove("hidden");
       $("logoutBtn").classList.remove("hidden");
 
-      renderWelcome(data.currentUser || { userId: state.userId, name: state.userId, role: "operator" });
+      renderWelcome(data.currentUser, data.requiresTwoFa);
 
+      state.maintenanceMode = Boolean(data.maintenanceMode);
       const badge = $("statusBadge");
-      if (data.maintenanceMode) {
-        badge.className = "badge warn";
-        badge.textContent = "メンテ中";
-      } else {
-        badge.className = "badge ok";
-        badge.textContent = "稼働中 (" + data.aiMode + ")";
-      }
+      if (state.maintenanceMode) { badge.className = "badge warn"; badge.textContent = "メンテ中"; }
+      else { badge.className = "badge ok"; badge.textContent = "稼働中 (" + data.aiMode + ")"; }
 
       $("aiModeSelect").value = data.aiMode || "auto";
       $("cooldownSecInput").value = data.cooldownSeconds ?? 5;
       $("cooldownModeSelect").value = data.cooldownMode || "notice";
       $("webSearchToggle").checked = Boolean(data.webSearchEnabled);
-      $("maintToggle").checked = Boolean(data.maintenanceMode);
+      $("maintToggle").checked = state.maintenanceMode;
       $("maintSilentToggle").checked = Boolean(data.maintenanceGroupSilent);
       $("maintMsgInput").value = data.maintenanceMessage || "";
 
@@ -837,128 +796,81 @@
       $("systemPromptInput").value = data.systemPrompt || state.defaultSystemPrompt;
       updatePromptCounter();
 
-      $("tavilyState").textContent = data.tavilyEnabled
-        ? (data.webSearchEnabled ? "有効（ON）" : "設定済（OFF）")
-        : "未設定";
-      $("twoFaState").textContent = data.hasActionToken ? "有効" : "未設定";
+      $("tavilyState").textContent = data.tavilyEnabled ? (data.webSearchEnabled ? "有効（ON）" : "設定済（OFF）") : "未設定";
 
-      renderQuota(data.quota);
+      renderQuota(data.quota, data.serverTimeJst);
       renderChats(data.chats);
       renderLogs(data.auditLogs);
       await loadUsersIfOwner();
+      startJstClock_();
     }
 
     $("loginBtn").addEventListener("click", async () => {
       const userId = $("userIdInput").value.trim().toLowerCase();
       const passcode = $("passcodeInput").value.trim();
-      if (!userId || !passcode) {
-        return showToast("UserIDとパスコードを入力してください。", true);
-      }
-      state.userId = userId;
-      state.passcode = passcode;
+      if (!userId || !passcode) return showToast("UserIDとパスコードを入力してください。", true);
+      state.userId = userId; state.passcode = passcode;
       try {
         await loadState();
         sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify({ userId, passcode }));
         showToast(`${state.name || userId}さん、ようこそ！`);
-      } catch (err) {
-        showToast(err.message, true);
-      }
+      } catch (err) { showToast(err.message, true); }
     });
 
-    $("passcodeInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") $("loginBtn").click();
-    });
+    $("passcodeInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
 
     $("refreshBtn").addEventListener("click", async () => {
-      try {
-        await loadState();
-        showToast("最新状態を取得しました。");
-      } catch (err) {
-        showToast(err.message, true);
-      }
+      try { await loadState(); showToast("最新状態を取得しました。"); } catch (err) { showToast(err.message, true); }
     });
 
     $("logoutBtn").addEventListener("click", () => {
+      stopJstClock_();
       sessionStorage.removeItem(SESSION_AUTH_KEY);
-      state.userId = "";
-      state.passcode = "";
-      state.name = "";
-      state.role = "operator";
-      state.selectedChatKey = "";
-      $("passcodeInput").value = "";
-      $("actionTokenInput").value = "";
+      state.userId = ""; state.passcode = ""; state.name = ""; state.role = "operator"; state.requiresTwoFa = true; state.selectedChatKey = ""; state.maintenanceMode = false;
+      $("passcodeInput").value = ""; $("actionTokenInput").value = "";
       clearUserForm();
-      $("dashboard").classList.add("hidden");
-      $("refreshBtn").classList.add("hidden");
-      $("logoutBtn").classList.add("hidden");
-      $("userBadge").classList.add("hidden");
+      $("dashboard").classList.add("hidden"); $("refreshBtn").classList.add("hidden"); $("logoutBtn").classList.add("hidden"); $("userBadge").classList.add("hidden");
       $("loginCard").classList.remove("hidden");
-      $("statusBadge").className = "badge";
-      $("statusBadge").textContent = "未接続";
+      $("statusBadge").className = "badge"; $("statusBadge").textContent = "未接続";
     });
 
     document.querySelectorAll("[data-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.getAttribute("data-preset");
-        if (PROMPT_PRESETS[key]) {
-          $("systemPromptInput").value = PROMPT_PRESETS[key];
-          updatePromptCounter();
-          showToast("プリセットを反映しました。「設定を保存」で確定します。");
-        }
+        if (PROMPT_PRESETS[key]) { $("systemPromptInput").value = PROMPT_PRESETS[key]; updatePromptCounter(); showToast("プリセットを反映しました。「設定を保存」で確定します。"); }
       });
     });
 
-    $("resetPromptBtn").addEventListener("click", () => {
-      $("systemPromptInput").value = state.defaultSystemPrompt;
-      updatePromptCounter();
-      showToast("初期値に戻しました。「設定を保存」で確定します。");
-    });
-
+    $("resetPromptBtn").addEventListener("click", () => { $("systemPromptInput").value = state.defaultSystemPrompt; updatePromptCounter(); showToast("初期値に戻しました。"); });
     $("systemPromptInput").addEventListener("input", updatePromptCounter);
-
     $("clearUserFormBtn").addEventListener("click", clearUserForm);
 
     $("saveUserBtn").addEventListener("click", async () => {
-      const actionToken = $("actionTokenInput").value.trim();
+      const actionToken = requireActionTokenIfNeeded_();
+      if (actionToken === null) return;
       const targetUserId = $("regUserIdInput").value.trim().toLowerCase();
       const targetName = $("regNameInput").value.trim();
       const targetPasscode = $("regPasscodeInput").value.trim();
       const targetRole = $("regRoleSelect").value;
       const isEditing = $("regUserIdInput").dataset.editing === "1";
 
-      if (!actionToken) return showToast("二段階目の合言葉（ACTION_TOKEN）を入力してください。", true);
       if (!targetUserId) return showToast("UserIDを入力してください。", true);
       if (!targetName) return showToast("名前を入力してください。", true);
-      if (!isEditing && targetPasscode.length < 4) {
-        return showToast("新規登録のパスコードは4文字以上で入力してください。", true);
-      }
+      if (!isEditing && targetPasscode.length < 4) return showToast("新規登録のパスコードは4文字以上で入力してください。", true);
 
       try {
-        const data = await callApi({
-          action: "upsert_user",
-          actionToken,
-          targetUserId,
-          targetName,
-          targetPasscode,
-          targetRole,
-          allowOverwrite: isEditing
-        });
-        renderLogs(data.auditLogs);
-        clearUserForm();
-        await loadUsersIfOwner();
+        const data = await callApi({ action: "upsert_user", actionToken, targetUserId, targetName, targetPasscode, targetRole, allowOverwrite: isEditing });
+        renderLogs(data.auditLogs); clearUserForm(); await loadUsersIfOwner();
         showToast(`${targetName}（${targetUserId}）を保存しました。`);
-      } catch (err) {
-        showToast(err.message, true);
-      }
+      } catch (err) { showToast(err.message, true); }
     });
 
     $("saveConfigBtn").addEventListener("click", async () => {
-      const actionToken = $("actionTokenInput").value.trim();
-      if (!actionToken) return showToast("二段階目の合言葉を入力してください。", true);
+      const actionToken = requireActionTokenIfNeeded_();
+      if (actionToken === null) return;
       try {
         const data = await callApi({
-          action: "update_config",
-          actionToken,
+          action: "update_config", actionToken,
           aiMode: $("aiModeSelect").value,
           cooldownSeconds: Number($("cooldownSecInput").value),
           cooldownMode: $("cooldownModeSelect").value,
@@ -968,13 +880,11 @@
           maintenanceMessage: $("maintMsgInput").value.trim(),
           systemPrompt: $("systemPromptInput").value.trim()
         });
-        renderQuota(data.quota);
-        renderLogs(data.auditLogs);
+        state.maintenanceMode = Boolean(data.maintenanceMode);
+        renderQuota(data.quota, data.serverTimeJst); renderLogs(data.auditLogs);
         showToast("設定を保存しました。");
         await loadState();
-      } catch (err) {
-        showToast(err.message, true);
-      }
+      } catch (err) { showToast(err.message, true); }
     });
 
     $("clearHistoryBtn").addEventListener("click", async () => {
@@ -982,46 +892,39 @@
       if (!confirm(state.selectedChatKey + " の会話履歴を消去しますか？")) return;
       try {
         await callApi({ action: "clear_history", chatKey: state.selectedChatKey });
-        state.selectedChatKey = "";
-        $("selectedChatLabel").textContent = "";
+        state.selectedChatKey = ""; $("selectedChatLabel").textContent = "";
         $("historyBox").innerHTML = '<div class="sub">履歴を消去しました。</div>';
         $("clearHistoryBtn").disabled = true;
-        await loadState();
-        showToast("履歴を消去しました。");
-      } catch (err) {
-        showToast(err.message, true);
-      }
+        await loadState(); showToast("履歴を消去しました。");
+      } catch (err) { showToast(err.message, true); }
     });
 
     $("broadcastBtn").addEventListener("click", async () => {
-      const actionToken = $("actionTokenInput").value.trim();
+      const actionToken = requireActionTokenIfNeeded_();
+      if (actionToken === null) return;
       const text = $("broadcastInput").value.trim();
-      if (!actionToken) return showToast("二段階目の合言葉を入力してください。", true);
       if (!text) return showToast("送信するメッセージを入力してください。", true);
       if (!confirm("全員へ一斉送信します。よろしいですか？")) return;
       try {
         const data = await callApi({ action: "broadcast", actionToken, text });
-        $("broadcastInput").value = "";
-        renderLogs(data.auditLogs);
-        showToast("一斉送信しました。");
-      } catch (err) {
-        showToast(err.message, true);
-      }
+        $("broadcastInput").value = ""; renderLogs(data.auditLogs); showToast("一斉送信しました。");
+      } catch (err) { showToast(err.message, true); }
     });
 
     $("updateTokenBtn").addEventListener("click", async () => {
-      const actionToken = $("actionTokenInput").value.trim();
+      const actionToken = requireActionTokenIfNeeded_();
+      if (actionToken === null) return;
       const newToken = $("newAdminTokenInput").value.trim();
-      if (!actionToken) return showToast("二段階目の合言葉を入力してください。", true);
       if (newToken.length < 4) return showToast("新しい合言葉は4文字以上で入力してください。", true);
       try {
         const data = await callApi({ action: "update_admin_token", actionToken, newToken });
-        $("newAdminTokenInput").value = "";
-        renderLogs(data.auditLogs);
-        showToast("合言葉を更新しました。");
-      } catch (err) {
-        showToast(err.message, true);
-      }
+        $("newAdminTokenInput").value = ""; renderLogs(data.auditLogs); showToast("合言葉を更新しました。");
+      } catch (err) { showToast(err.message, true); }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopJstClock_();
+      else if (!$("dashboard").classList.contains("hidden")) startJstClock_();
     });
 
     (function init() {
@@ -1031,15 +934,10 @@
         const parsed = JSON.parse(raw);
         if (parsed && parsed.userId && parsed.passcode) {
           $("userIdInput").value = parsed.userId;
-          state.userId = parsed.userId;
-          state.passcode = parsed.passcode;
-          loadState().catch(() => {
-            sessionStorage.removeItem(SESSION_AUTH_KEY);
-          });
+          state.userId = parsed.userId; state.passcode = parsed.passcode;
+          loadState().catch(() => sessionStorage.removeItem(SESSION_AUTH_KEY));
         }
-      } catch (_) {
-        sessionStorage.removeItem(SESSION_AUTH_KEY);
-      }
+      } catch (_) { sessionStorage.removeItem(SESSION_AUTH_KEY); }
     })();
   </script>
 </body>
